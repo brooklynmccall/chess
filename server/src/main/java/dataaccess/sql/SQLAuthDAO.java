@@ -61,7 +61,10 @@ public class SQLAuthDAO implements AuthDAO {
 
             try (var preparedStatement = conn.prepareStatement("DELETE FROM auths WHERE authToken=?")) {
                 preparedStatement.setString(1, authToken);
-                preparedStatement.executeUpdate();
+                int numDeleted = preparedStatement.executeUpdate();
+                if (numDeleted == 0) {
+                    return false;
+                }
             }
             return true;
         } catch (DataAccessException | SQLException e) {
