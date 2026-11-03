@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class RegisterTest {
 
-    static UserDAO userDAO = new MemoryUserDAO();
-    static AuthDAO authDAO = new MemoryAuthDAO();
+    static UserDAO userDAO = new SQLUserDAO();
+    static AuthDAO authDAO = new SQLAuthDAO();
 
     static final RegisterService REGISTER_SERVICE = new RegisterService(userDAO, authDAO);
 

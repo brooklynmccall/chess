@@ -13,9 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class JoinGameTest {
-    static UserDAO userDAO = new MemoryUserDAO();
-    static AuthDAO authDAO = new MemoryAuthDAO();
-    static GameDAO gameDAO = new MemoryGameDAO();
+    static UserDAO userDAO = new SQLUserDAO();
+    static AuthDAO authDAO = new SQLAuthDAO();
+    static GameDAO gameDAO = new SQLGameDAO();
 
     static final ClearService CLEAR_SERVICE = new ClearService(userDAO, authDAO, gameDAO);
     static final RegisterService REGISTER_SERVICE = new RegisterService(userDAO, authDAO);
