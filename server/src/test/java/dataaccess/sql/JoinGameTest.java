@@ -13,8 +13,7 @@ import service.request.JoinGameRequest;
 import service.request.RegisterRequest;
 import service.result.RegisterResult;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class JoinGameTest {
     static UserDAO userDAO = new SQLUserDAO();
@@ -26,8 +25,13 @@ public class JoinGameTest {
     static final CreateGameService CREATE_GAME_SERVICE = new CreateGameService(authDAO, gameDAO);
     static final JoinGameService JOIN_GAME_SERVICE = new JoinGameService(authDAO, gameDAO);
 
+    void clear() {
+        CLEAR_SERVICE.clear();
+    }
+
     @Test
     void testJoinGameSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
+        clear();
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
         String authToken = harryResult.authToken();
@@ -39,13 +43,13 @@ public class JoinGameTest {
         GameData actual = gameDAO.getGame(gameID);
         GameData expected = new GameData(gameID, "hpotter", null, "Wizard's Chess", actual.game());
 
-        assert(expected.equals(actual));
+        assertEquals(expected, actual);
 
     }
 
     @Test
     void testJoinGameFailure() throws DataAccessException, AlreadyTakenException, BadRequestException {
-        CLEAR_SERVICE.clear();
+        clear();
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
         String harryAuthToken = harryResult.authToken();

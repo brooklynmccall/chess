@@ -28,7 +28,7 @@ public class SQLGameDAO implements GameDAO {
                         int new_gameID = rs.getInt("gameID");
                         String whiteUsername = rs.getString("whiteUsername");
                         String blackUsername = rs.getString("blackUsername");
-                        String gameName = rs.getString("whiteUsername");
+                        String gameName = rs.getString("gameName");
                         String json = rs.getString("game");
                         ChessGame game = new Gson().fromJson(json, ChessGame.class);
 
@@ -98,13 +98,16 @@ public class SQLGameDAO implements GameDAO {
 
     @Override
     public GameData updateGame(int gameID, GameData newData) {
-        String stringGame = new Gson().toJson(newData);
+        String stringGame = new Gson().toJson(newData.game());
         try {
             Connection conn = DatabaseManager.getConnection();
 
-            try (var preparedStatement = conn.prepareStatement("UPDATE games SET game=? WHERE gameID=?")) {
-                preparedStatement.setString(1, stringGame);
-                preparedStatement.setInt(2, gameID);
+            try (var preparedStatement = conn.prepareStatement("UPDATE games SET whiteUsername=?, blackUsername=?, gameName=?, game=? WHERE gameID=?")) {
+                preparedStatement.setString(1, newData.whiteUsername());
+                preparedStatement.setString(2, newData.blackUsername());
+                preparedStatement.setString(3, newData.gameName());
+                preparedStatement.setString(4, stringGame);
+                preparedStatement.setInt(5, gameID);
 
                 preparedStatement.executeUpdate();
 
