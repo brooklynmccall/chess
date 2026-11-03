@@ -44,10 +44,10 @@ public class DatabaseManager {
             var createGameTable = """
                     CREATE TABLE IF NOT EXISTS games (
                         gameID INT NOT NULL,
-                        whiteUsername VARCHAR(255) NOT NULL,
-                        blackUsername VARCHAR(255) NOT NULL,
+                        whiteUsername VARCHAR(255),
+                        blackUsername VARCHAR(255),
                         gameName VARCHAR(255) NOT NULL,
-                        game VARCHAR(255) NOT NULL,
+                        game LONGTEXT NOT NULL,
                         PRIMARY KEY (gameID)
                     )""";
 
@@ -81,7 +81,7 @@ public class DatabaseManager {
      * }
      * </code>
      */
-    static Connection getConnection() throws DataAccessException {
+    public static Connection getConnection() throws DataAccessException {
         try {
             //do not wrap the following line with a try-with-resources
             var conn = DriverManager.getConnection(connectionUrl, dbUsername, dbPassword);

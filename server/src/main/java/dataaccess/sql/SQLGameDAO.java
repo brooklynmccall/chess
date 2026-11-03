@@ -45,7 +45,7 @@ public class SQLGameDAO implements GameDAO {
     @Override
     public GameData createGame(String gameName) {
         ChessGame chessGame = new ChessGame();
-        GameData game = new GameData(nextGameID, null, null, gameName, chessGame);
+        GameData gameData = new GameData(nextGameID, null, null, gameName, chessGame);
         String stringGame = new Gson().toJson(chessGame);
         try {
             Connection conn = DatabaseManager.getConnection();
@@ -61,7 +61,7 @@ public class SQLGameDAO implements GameDAO {
 
                 preparedStatement.executeUpdate();
 
-                return game;
+                return gameData;
             }
         } catch (DataAccessException | SQLException e) {
             return null;

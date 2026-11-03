@@ -27,6 +27,7 @@ public class ClearTest {
 
     @Test
     void clearUsersSuccess() throws AlreadyTakenException, BadRequestException {
+        clear();
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
         RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");
@@ -45,6 +46,7 @@ public class ClearTest {
 
     @Test
     void clearAuthSuccess() throws AlreadyTakenException, BadRequestException {
+        clear();
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
         RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");
@@ -63,6 +65,8 @@ public class ClearTest {
 
     @Test
     void clearGamesSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
+        clear();
+
         RegisterRequest dracoRequest = new RegisterRequest("dmalfoy", "pottermustdie", "draco.malfoy@hogwarts.edu");
         RegisterResult draco = REGISTER_SERVICE.register(dracoRequest);
         String authToken = draco.authToken();

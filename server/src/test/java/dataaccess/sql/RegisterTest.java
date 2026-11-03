@@ -2,6 +2,7 @@ package dataaccess.sql;
 
 import dataaccess.*;
 import org.junit.jupiter.api.Test;
+import service.ClearService;
 import service.RegisterService;
 import service.request.RegisterRequest;
 
@@ -11,11 +12,18 @@ public class RegisterTest {
 
     static UserDAO userDAO = new SQLUserDAO();
     static AuthDAO authDAO = new SQLAuthDAO();
+    static GameDAO gameDAO = new SQLGameDAO();
 
     static final RegisterService REGISTER_SERVICE = new RegisterService(userDAO, authDAO);
+    static final ClearService CLEAR_SERVICE = new ClearService(userDAO, authDAO, gameDAO);
+
+    void clear() {
+        CLEAR_SERVICE.clear();
+    }
 
     @Test
     void testRegisterUsersSuccess() throws AlreadyTakenException, BadRequestException {
+        clear();
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
         RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");
