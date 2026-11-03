@@ -24,8 +24,13 @@ public class ListGamesTest {
     static final CreateGameService CREATE_GAME_SERVICE = new CreateGameService(authDAO, gameDAO);
     static final ListGamesService LIST_GAMES_SERVICE = new ListGamesService(authDAO, gameDAO);
 
+    void clear() {
+        CLEAR_SERVICE.clear();
+    }
+
     @Test
     void testListGamesSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
+        clear();
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
 
@@ -40,7 +45,7 @@ public class ListGamesTest {
 
     @Test
     void testListGamesFailure() throws DataAccessException, AlreadyTakenException, BadRequestException {
-        CLEAR_SERVICE.clear();
+        clear();
 
         RegisterRequest dracoRequest = new RegisterRequest("dmalfoy", "pottermustdie", "draco.malfoy@hogwarts.edu");
         RegisterResult draco = REGISTER_SERVICE.register(dracoRequest);
