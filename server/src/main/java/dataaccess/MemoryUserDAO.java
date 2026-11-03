@@ -1,6 +1,7 @@
 package dataaccess;
 
 import model.UserData;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -16,7 +17,8 @@ public class MemoryUserDAO implements UserDAO {
 
     @Override
     public UserData createUser(String username, String password, String email) {
-        UserData user = new UserData(username, password, email);
+        String passwordHash = BCrypt.hashpw(password, BCrypt.gensalt());
+        UserData user = new UserData(username, passwordHash, email);
         users.put(username, user);
         return user;
     }

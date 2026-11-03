@@ -1,6 +1,7 @@
 package dataaccess;
 
 import model.UserData;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -16,10 +17,10 @@ public class SQLUserDAO implements UserDAO {
                 preparedStatement.setString(1, username);
                 try (var rs = preparedStatement.executeQuery()) {
                     String new_username = rs.getString("username");
-                    String password = rs.getString("password");
+                    String passwordHash = rs.getString("password");
                     String email = rs.getString("email");
 
-                    return new UserData(new_username, password, email);
+                    return new UserData(new_username, passwordHash, email);
 
                 }
             }
@@ -30,13 +31,14 @@ public class SQLUserDAO implements UserDAO {
 
     @Override
     public UserData createUser(String username, String password, String email) {
-        UserData user = new UserData(username, password, email);
+        String passwordHash = BCrypt.hashpw(password, BCrypt.gensalt());
+        UserData user = new UserData(username, passwordHash, email);
         try {
             Connection conn = DatabaseManager.getConnection();
 
             try (var preparedStatement = conn.prepareStatement("INSERT INTO users (username, password, email) VALUES(?, ?, ?)")) {
                 preparedStatement.setString(1, username);
-                preparedStatement.setString(2, password);
+                preparedStatement.setString(2, passwordHash);
                 preparedStatement.setString(3, email);
 
                 preparedStatement.executeUpdate();

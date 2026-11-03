@@ -6,6 +6,7 @@ import dataaccess.DataAccessException;
 import dataaccess.UserDAO;
 import model.AuthData;
 import model.UserData;
+import org.mindrot.jbcrypt.BCrypt;
 import service.request.LoginRequest;
 import service.result.LoginResult;
 
@@ -27,7 +28,7 @@ public class LoginService {
             throw new BadRequestException("Error: bad request");
         }
         UserData user = userDAO.getUser(loginRequest.username());
-        if (user == null || !loginRequest.password().equals(user.password())) {
+        if (user == null || BCrypt.checkpw(loginRequest.password(), user.password())) {
             throw new DataAccessException("Error: unauthorized");
         }
         AuthData auth = authDAO.createAuth(user.username());
