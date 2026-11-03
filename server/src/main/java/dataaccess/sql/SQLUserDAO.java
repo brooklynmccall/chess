@@ -1,5 +1,8 @@
-package dataaccess;
+package dataaccess.sql;
 
+import dataaccess.DataAccessException;
+import dataaccess.DatabaseManager;
+import dataaccess.UserDAO;
 import model.UserData;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -16,17 +19,21 @@ public class SQLUserDAO implements UserDAO {
             try (var preparedStatement = conn.prepareStatement("SELECT username, password, email FROM users WHERE username=?")) {
                 preparedStatement.setString(1, username);
                 try (var rs = preparedStatement.executeQuery()) {
-                    String new_username = rs.getString("username");
-                    String passwordHash = rs.getString("password");
-                    String email = rs.getString("email");
+                    if (rs.next()) {
+                        String new_username = rs.getString("username");
+                        String passwordHash = rs.getString("password");
+                        String email = rs.getString("email");
 
-                    return new UserData(new_username, passwordHash, email);
+                        return new UserData(new_username, passwordHash, email);
+                    }
 
                 }
             }
         } catch (DataAccessException | SQLException e) {
+            System.out.println(e.getMessage());
             return null;
         }
+        return null;
     }
 
     @Override
@@ -46,6 +53,7 @@ public class SQLUserDAO implements UserDAO {
                 return user;
             }
         } catch (DataAccessException | SQLException e) {
+            System.out.println(e.getMessage());
             return null;
         }
     }
@@ -58,6 +66,8 @@ public class SQLUserDAO implements UserDAO {
             try (var preparedStatement = conn.prepareStatement("DELETE FROM users")) {
                 preparedStatement.executeUpdate();
             }
-        } catch (DataAccessException | SQLException e) {}
+        } catch (DataAccessException | SQLException e) {
+            System.out.println(e.getMessage());
+        }
     }
 }

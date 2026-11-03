@@ -1,0 +1,44 @@
+package dataaccess.sql;
+
+import dataaccess.*;
+import org.junit.jupiter.api.Test;
+import service.CreateGameService;
+import service.RegisterService;
+import service.request.CreateGameRequest;
+import service.request.RegisterRequest;
+import service.result.RegisterResult;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+public class CreateGameTest {
+
+    static UserDAO userDAO = new SQLUserDAO();
+    static AuthDAO authDAO = new SQLAuthDAO();
+    static GameDAO gameDAO = new SQLGameDAO();
+
+    static final RegisterService REGISTER_SERVICE = new RegisterService(userDAO, authDAO);
+    static final CreateGameService CREATE_GAME_SERVICE = new CreateGameService(authDAO, gameDAO);
+
+    @Test
+    void testCreateGameSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
+        RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
+        RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
+
+        String authToken = harryResult.authToken();
+
+        CreateGameRequest gameRequest = new CreateGameRequest(authToken, "Wizard's Chess");
+        int gameID = CREATE_GAME_SERVICE.createGame(gameRequest);
+
+        assertNotNull(gameDAO.getGame(gameID));
+
+    }
+
+    @Test
+    void testCreateGameFail() throws DataAccessException {
+        CreateGameRequest gameRequest = new CreateGameRequest("This is my magic authToken.", "Wizard's Chess");
+
+        assertThrows(DataAccessException.class, () -> CREATE_GAME_SERVICE.createGame(gameRequest));
+
+    }
+}

@@ -1,7 +1,10 @@
-package dataaccess;
+package dataaccess.sql;
 
 import chess.ChessGame;
 import com.google.gson.Gson;
+import dataaccess.DataAccessException;
+import dataaccess.DatabaseManager;
+import dataaccess.GameDAO;
 import model.GameData;
 
 import java.sql.Connection;
@@ -21,19 +24,22 @@ public class SQLGameDAO implements GameDAO {
             try (var preparedStatement = conn.prepareStatement("SELECT gameID, whiteUsername, blackUsername, gameName, game FROM games WHERE gameID=?")) {
                 preparedStatement.setInt(1, gameID);
                 try (var rs = preparedStatement.executeQuery()) {
-                    int new_gameID = rs.getInt("gameID");
-                    String whiteUsername = rs.getString("whiteUsername");
-                    String blackUsername = rs.getString("blackUsername");
-                    String gameName = rs.getString("whiteUsername");
-                    String json = rs.getString("game");
-                    ChessGame game = new Gson().fromJson(json, ChessGame.class);
+                    if (rs.next()) {
+                        int new_gameID = rs.getInt("gameID");
+                        String whiteUsername = rs.getString("whiteUsername");
+                        String blackUsername = rs.getString("blackUsername");
+                        String gameName = rs.getString("whiteUsername");
+                        String json = rs.getString("game");
+                        ChessGame game = new Gson().fromJson(json, ChessGame.class);
 
-                    return new GameData(new_gameID, whiteUsername, blackUsername, gameName, game);
+                        return new GameData(new_gameID, whiteUsername, blackUsername, gameName, game);
+                    }
                 }
             }
         } catch (DataAccessException | SQLException e) {
             return null;
         }
+        return null;
     }
 
     @Override
@@ -85,6 +91,7 @@ public class SQLGameDAO implements GameDAO {
             }
             return games.toArray(new GameData[0]);
         } catch (DataAccessException | SQLException e) {
+            System.out.println(e.getMessage());
             return null;
         }
     }
@@ -104,6 +111,7 @@ public class SQLGameDAO implements GameDAO {
                 return getGame(gameID);
             }
         } catch (DataAccessException | SQLException e) {
+            System.out.println(e.getMessage());
             return null;
         }
     }
@@ -116,6 +124,8 @@ public class SQLGameDAO implements GameDAO {
             try (var preparedStatement = conn.prepareStatement("DELETE FROM games")) {
                 preparedStatement.executeUpdate();
             }
-        } catch (DataAccessException | SQLException e) {}
+        } catch (DataAccessException | SQLException e) {
+            System.out.println(e.getMessage());
+        }
     }
 }

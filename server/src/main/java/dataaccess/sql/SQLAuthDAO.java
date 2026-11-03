@@ -1,5 +1,8 @@
-package dataaccess;
+package dataaccess.sql;
 
+import dataaccess.AuthDAO;
+import dataaccess.DataAccessException;
+import dataaccess.DatabaseManager;
 import model.AuthData;
 
 import java.sql.Connection;
@@ -15,15 +18,18 @@ public class SQLAuthDAO implements AuthDAO {
             try (var preparedStatement = conn.prepareStatement("SELECT authToken, username FROM auths WHERE authToken=?")) {
                 preparedStatement.setString(1, authToken);
                 try (var rs = preparedStatement.executeQuery()) {
-                    String new_authToken = rs.getString("authToken");
-                    String username = rs.getString("username");
+                    if (rs.next()) {
+                        String new_authToken = rs.getString("authToken");
+                        String username = rs.getString("username");
 
-                    return new AuthData(new_authToken, username);
+                        return new AuthData(new_authToken, username);
+                    }
                 }
             }
         } catch (DataAccessException | SQLException e) {
             return null;
         }
+        return null;
     }
 
     @Override
@@ -43,6 +49,7 @@ public class SQLAuthDAO implements AuthDAO {
                 return auth;
             }
         } catch (DataAccessException | SQLException e) {
+            System.out.println(e.getMessage());
             return null;
         }
     }
@@ -58,6 +65,7 @@ public class SQLAuthDAO implements AuthDAO {
             }
             return true;
         } catch (DataAccessException | SQLException e) {
+            System.out.println(e.getMessage());
             return false;
         }
     }
@@ -70,6 +78,8 @@ public class SQLAuthDAO implements AuthDAO {
             try (var preparedStatement = conn.prepareStatement("DELETE FROM auths")) {
                 preparedStatement.executeUpdate();
             }
-        } catch (DataAccessException | SQLException e) {}
+        } catch (DataAccessException | SQLException e) {
+            System.out.println(e.getMessage());
+        }
     }
 }

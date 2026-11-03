@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class LoginTest {
 
-    static UserDAO userDAO = new SQLUserDAO();
-    static AuthDAO authDAO = new SQLAuthDAO();
+    static UserDAO userDAO = new MemoryUserDAO();
+    static AuthDAO authDAO = new MemoryAuthDAO();
 
     static final RegisterService REGISTER_SERVICE = new RegisterService(userDAO, authDAO);
     static final LoginService LOGIN_SERVICE = new LoginService(userDAO, authDAO);
