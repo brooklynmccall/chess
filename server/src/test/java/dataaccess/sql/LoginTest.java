@@ -2,6 +2,7 @@ package dataaccess.sql;
 
 import dataaccess.*;
 import org.junit.jupiter.api.Test;
+import service.ClearService;
 import service.LoginService;
 import service.LogoutService;
 import service.RegisterService;
@@ -16,13 +17,21 @@ public class LoginTest {
 
     static UserDAO userDAO = new SQLUserDAO();
     static AuthDAO authDAO = new SQLAuthDAO();
+    static GameDAO gameDAO = new SQLGameDAO();
 
     static final RegisterService REGISTER_SERVICE = new RegisterService(userDAO, authDAO);
     static final LoginService LOGIN_SERVICE = new LoginService(userDAO, authDAO);
     static final LogoutService LOGOUT_SERVICE = new LogoutService(authDAO);
+    static final ClearService CLEAR_SERVICE = new ClearService(userDAO, authDAO, gameDAO);
+
+    void clear() {
+        CLEAR_SERVICE.clear();
+    }
 
     @Test
     void testLogoutUsersSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
+        clear();
+
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
         RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");
@@ -46,6 +55,7 @@ public class LoginTest {
 
     @Test
     void testLogoutUsersFailure() throws DataAccessException, AlreadyTakenException, BadRequestException {
+        clear();
         RegisterRequest dracoRequest = new RegisterRequest("dmalfoy", "pottermustdie", "draco.malfoy@hogwarts.edu");
         RegisterResult draco = REGISTER_SERVICE.register(dracoRequest);
 
