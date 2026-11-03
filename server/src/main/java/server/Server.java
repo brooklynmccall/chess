@@ -29,9 +29,9 @@ public class Server {
     private final JoinGameService joinGameService;
 
     public Server() {
-        this.userDAO = new MemoryUserDAO();
-        this.authDAO = new MemoryAuthDAO();
-        this.gameDAO = new MemoryGameDAO();
+        this.userDAO = new SQLUserDAO();
+        this.authDAO = new SQLAuthDAO();
+        this.gameDAO = new SQLGameDAO();
 
         clearService = new ClearService(userDAO, authDAO, gameDAO);
         registerService = new RegisterService(userDAO, authDAO);

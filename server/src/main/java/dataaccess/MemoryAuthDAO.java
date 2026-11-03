@@ -17,7 +17,7 @@ public class MemoryAuthDAO implements AuthDAO {
 
     @Override
     public AuthData createAuth(String username) {
-        String authToken = generateToken();
+        String authToken = AuthDAO.generateToken();
         AuthData auth = new AuthData(authToken, username);
         auths.put(authToken, auth);
         return auth;
@@ -36,7 +36,4 @@ public class MemoryAuthDAO implements AuthDAO {
         auths.clear();
     }
 
-    private static String generateToken() {
-        return UUID.randomUUID().toString();
-    }
 }

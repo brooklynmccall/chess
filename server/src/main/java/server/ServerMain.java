@@ -16,7 +16,7 @@ public class ServerMain {
             System.out.println("♕ 240 Chess Server running on port " + port);
 
         } catch (DataAccessException e) {
-            System.err.println("Failed to intialize database: " + e.getMessage());
+            System.err.println("Failed to initialize database: " + e.getMessage());
         }
 
     }

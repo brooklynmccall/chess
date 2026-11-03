@@ -24,6 +24,7 @@ public class DatabaseManager {
         try (var conn = DriverManager.getConnection(connectionUrl, dbUsername, dbPassword);
              var preparedStatement = conn.prepareStatement(statement)) {
             preparedStatement.executeUpdate();
+            conn.setCatalog(databaseName);
 
             var createUserTable = """
                     CREATE TABLE IF NOT EXISTS users (
@@ -87,7 +88,7 @@ public class DatabaseManager {
             conn.setCatalog(databaseName);
             return conn;
         } catch (SQLException ex) {
-            throw new DataAccessException("failed to get connection", ex);
+            throw new DataAccessException("failed to get connection" + ex.getMessage(), ex);
         }
     }
 
