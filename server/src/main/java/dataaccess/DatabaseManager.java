@@ -24,9 +24,48 @@ public class DatabaseManager {
         try (var conn = DriverManager.getConnection(connectionUrl, dbUsername, dbPassword);
              var preparedStatement = conn.prepareStatement(statement)) {
             preparedStatement.executeUpdate();
+
+            var createUserTable = """
+                    CREATE TABLE IF NOT EXISTS users (
+                        username VARCHAR(255) NOT NULL,
+                        password VARCHAR(255) NOT NULL,
+                        email VARCHAR(255) NOT NULL,
+                        PRIMARY KEY (username)
+                    )""";
+
+            var createAuthTable = """
+                    CREATE TABLE IF NOT EXISTS auths (
+                        authToken VARCHAR(255) NOT NULL,
+                        username VARCHAR(255) NOT NULL,
+                        PRIMARY KEY (authToken)
+                    )""";
+
+            var createGameTable = """
+                    CREATE TABLE IF NOT EXISTS games (
+                        gameID INT NOT NULL,
+                        whiteUsername VARCHAR(255) NOT NULL,
+                        blackUsername VARCHAR(255) NOT NULL,
+                        gameName VARCHAR(255) NOT NULL,
+                        game VARCHAR(255) NOT NULL,
+                        PRIMARY KEY (gameID)
+                    )""";
+
+            try(var createTableStatement = conn.prepareStatement(createUserTable)) {
+                createTableStatement.executeUpdate();
+            }
+
+            try(var createTableStatement = conn.prepareStatement(createAuthTable)) {
+                createTableStatement.executeUpdate();
+            }
+
+            try(var createTableStatement = conn.prepareStatement(createGameTable)) {
+                createTableStatement.executeUpdate();
+            }
+
         } catch (SQLException ex) {
-            throw new DataAccessException("failed to create database", ex);
+            throw new DataAccessException("failed to create database" + ex.getMessage(), ex);
         }
+
     }
 
     /**
