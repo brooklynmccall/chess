@@ -28,7 +28,7 @@ public class LoginService {
             throw new BadRequestException("Error: bad request");
         }
         UserData user = userDAO.getUser(loginRequest.username());
-        if (user == null || BCrypt.checkpw(loginRequest.password(), user.password())) {
+        if (user == null || !BCrypt.checkpw(loginRequest.password(), user.password())) {
             throw new DataAccessException("Error: unauthorized");
         }
         AuthData auth = authDAO.createAuth(user.username());
