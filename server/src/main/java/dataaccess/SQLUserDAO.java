@@ -3,9 +3,7 @@ package dataaccess;
 import model.UserData;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 public class SQLUserDAO implements UserDAO {
 
@@ -17,19 +15,17 @@ public class SQLUserDAO implements UserDAO {
             try (var preparedStatement = conn.prepareStatement("SELECT username, password, email FROM users WHERE username=?")) {
                 preparedStatement.setString(1, username);
                 try (var rs = preparedStatement.executeQuery()) {
-                    while (rs.next()) {
-                        String new_username = rs.getString("username");
-                        String password = rs.getString("password");
-                        String email = rs.getString("email");
+                    String new_username = rs.getString("username");
+                    String password = rs.getString("password");
+                    String email = rs.getString("email");
 
-                        return new UserData(new_username, password, email);
-                    }
+                    return new UserData(new_username, password, email);
+
                 }
             }
         } catch (DataAccessException | SQLException e) {
             return null;
         }
-        return null;
     }
 
     @Override
@@ -57,7 +53,9 @@ public class SQLUserDAO implements UserDAO {
         try {
             Connection conn = DatabaseManager.getConnection();
 
-            try (var preparedStatement = conn.prepareStatement("DELETE FROM users")) {}
+            try (var preparedStatement = conn.prepareStatement("DELETE FROM users")) {
+                preparedStatement.executeUpdate();
+            }
         } catch (DataAccessException | SQLException e) {}
     }
 }
