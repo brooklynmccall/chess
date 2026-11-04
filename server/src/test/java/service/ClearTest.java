@@ -18,21 +18,28 @@ public class ClearTest {
     static final RegisterService REGISTER_SERVICE = new RegisterService(userDAO, authDAO);
     static final CreateGameService CREATE_GAME_SERVICE = new CreateGameService(authDAO, gameDAO);
 
-    void clear() throws DataAccessException {
+    RegisterResult[] setup() throws DataAccessException, BadRequestException, AlreadyTakenException {
         CLEAR_SERVICE.clear();
-    }
-
-    @Test
-    void clearUsersSuccess() throws AlreadyTakenException, BadRequestException, DataAccessException {
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
         RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");
 
-        REGISTER_SERVICE.register(harryRequest);
-        REGISTER_SERVICE.register(hermioneRequest);
-        REGISTER_SERVICE.register(ronRequest);
+        RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
+        RegisterResult hermioneResult = REGISTER_SERVICE.register(hermioneRequest);
+        RegisterResult ronResult = REGISTER_SERVICE.register(ronRequest);
 
-        clear();
+        CLEAR_SERVICE.clear();
+
+        RegisterResult[] results  = new RegisterResult[3];
+        results[0] = harryResult;
+        results[1] = hermioneResult;
+        results[2] = ronResult;
+        return results;
+    }
+
+    @Test
+    void clearUsersSuccess() throws AlreadyTakenException, BadRequestException, DataAccessException {
+        setup();
 
         assertNull(userDAO.getUser("hpotter"));
         assertNull(userDAO.getUser("hgranger"));
@@ -42,19 +49,11 @@ public class ClearTest {
 
     @Test
     void clearAuthSuccess() throws AlreadyTakenException, BadRequestException, DataAccessException {
-        RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
-        RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
-        RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");
+        RegisterResult[] results  = setup();
 
-        RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
-        RegisterResult hermioneResult = REGISTER_SERVICE.register(hermioneRequest);
-        RegisterResult ronResult = REGISTER_SERVICE.register(ronRequest);
-
-        clear();
-
-        assertNull(authDAO.getAuth(harryResult.authToken()));
-        assertNull(authDAO.getAuth(hermioneResult.authToken()));
-        assertNull(authDAO.getAuth(ronResult.authToken()));
+        assertNull(authDAO.getAuth(results[0].authToken()));
+        assertNull(authDAO.getAuth(results[1].authToken()));
+        assertNull(authDAO.getAuth(results[2].authToken()));
 
     }
 
@@ -67,7 +66,7 @@ public class ClearTest {
         CreateGameRequest gameRequest = new CreateGameRequest(authToken, "Wizard's Chess");
         int gameID = CREATE_GAME_SERVICE.createGame(gameRequest);
 
-        clear();
+        CLEAR_SERVICE.clear();
         assertNull(gameDAO.getGame(gameID));
 
     }

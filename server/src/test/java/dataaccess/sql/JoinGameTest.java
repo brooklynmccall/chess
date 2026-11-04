@@ -25,19 +25,22 @@ public class JoinGameTest {
     static final CreateGameService CREATE_GAME_SERVICE = new CreateGameService(authDAO, gameDAO);
     static final JoinGameService JOIN_GAME_SERVICE = new JoinGameService(authDAO, gameDAO);
 
-    void clear() throws DataAccessException {
+    String getHarryAuth() throws DataAccessException, BadRequestException, AlreadyTakenException {
         CLEAR_SERVICE.clear();
+        RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
+        RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
+        return harryResult.authToken();
+    }
+
+    int getID(String authToken) throws UnauthorizedException, BadRequestException, DataAccessException {
+        CreateGameRequest gameRequest = new CreateGameRequest(authToken, "Wizard's Chess");
+        return CREATE_GAME_SERVICE.createGame(gameRequest);
     }
 
     @Test
     void testJoinGameSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
-        clear();
-        RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
-        RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
-        String authToken = harryResult.authToken();
-
-        CreateGameRequest gameRequest = new CreateGameRequest(authToken, "Wizard's Chess");
-        int gameID = CREATE_GAME_SERVICE.createGame(gameRequest);
+        String authToken = getHarryAuth();
+        int gameID = getID(authToken);
 
         assertDoesNotThrow(() -> JOIN_GAME_SERVICE.joinGame(new JoinGameRequest(authToken, ChessGame.TeamColor.WHITE, gameID)));
         GameData actual = gameDAO.getGame(gameID);
@@ -49,14 +52,10 @@ public class JoinGameTest {
 
     @Test
     void testJoinGameFailure() throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
-        clear();
-        RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
-        RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
-        String harryAuthToken = harryResult.authToken();
+        String authToken = getHarryAuth();
+        int gameID = getID(authToken);
 
-        CreateGameRequest gameRequest = new CreateGameRequest(harryAuthToken, "Wizard's Chess");
-        int gameID = CREATE_GAME_SERVICE.createGame(gameRequest);
-        JOIN_GAME_SERVICE.joinGame(new JoinGameRequest(harryAuthToken, ChessGame.TeamColor.WHITE, gameID));
+        JOIN_GAME_SERVICE.joinGame(new JoinGameRequest(authToken, ChessGame.TeamColor.WHITE, gameID));
 
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
         RegisterResult hermioneResult = REGISTER_SERVICE.register(hermioneRequest);
