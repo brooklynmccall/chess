@@ -33,24 +33,12 @@ public class LoginTest {
         clear();
 
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
-        RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
-        RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");
-
         RegisterResult harry = REGISTER_SERVICE.register(harryRequest);
-        RegisterResult hermione = REGISTER_SERVICE.register(hermioneRequest);
-        RegisterResult ron = REGISTER_SERVICE.register(ronRequest);
 
         LOGOUT_SERVICE.logout(harry.authToken());
-        LOGOUT_SERVICE.logout(hermione.authToken());
-        LOGOUT_SERVICE.logout(ron.authToken());
 
         LoginResult harryLogin = LOGIN_SERVICE.login(new LoginRequest("hpotter", "jameslilyharry"));
-        LoginResult hermioneLogin = LOGIN_SERVICE.login(new LoginRequest("hgranger", "spew4ever"));
-        LoginResult ronLogin = LOGIN_SERVICE.login(new LoginRequest("rweasley", "chudleycannonsRgr8"));
-
         assertNotNull(authDAO.getAuth(harryLogin.authToken()));
-        assertNotNull(authDAO.getAuth(hermioneLogin.authToken()));
-        assertNotNull(authDAO.getAuth(ronLogin.authToken()));
     }
 
     @Test

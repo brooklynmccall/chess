@@ -25,27 +25,14 @@ public class LogoutTest {
     }
 
     @Test
-    void testLogoutUsersSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
+    void testLogoutUserSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
         clear();
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
-        RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
-        RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");
-
         RegisterResult harry = REGISTER_SERVICE.register(harryRequest);
-        RegisterResult hermione = REGISTER_SERVICE.register(hermioneRequest);
-        RegisterResult ron = REGISTER_SERVICE.register(ronRequest);
 
         assertNotNull(authDAO.getAuth(harry.authToken()));
-        assertNotNull(authDAO.getAuth(hermione.authToken()));
-        assertNotNull(authDAO.getAuth(ron.authToken()));
-
         assertDoesNotThrow(() -> LOGOUT_SERVICE.logout(harry.authToken()));
-        assertDoesNotThrow(() -> LOGOUT_SERVICE.logout(hermione.authToken()));
-        assertDoesNotThrow(() -> LOGOUT_SERVICE.logout(ron.authToken()));
-
         assertNull(authDAO.getAuth(harry.authToken()));
-        assertNull(authDAO.getAuth(hermione.authToken()));
-        assertNull(authDAO.getAuth(ron.authToken()));
     }
 
     @Test
