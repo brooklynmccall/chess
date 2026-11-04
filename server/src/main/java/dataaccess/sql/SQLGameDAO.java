@@ -21,7 +21,8 @@ public class SQLGameDAO implements GameDAO {
         try {
             Connection conn = DatabaseManager.getConnection();
 
-            try (var preparedStatement = conn.prepareStatement("SELECT gameID, whiteUsername, blackUsername, gameName, game FROM games WHERE gameID=?")) {
+            try (var preparedStatement = conn.prepareStatement(
+                    "SELECT gameID, whiteUsername, blackUsername, gameName, game FROM games WHERE gameID=?")) {
                 preparedStatement.setInt(1, gameID);
                 try (var rs = preparedStatement.executeQuery()) {
                     if (rs.next()) {
@@ -50,7 +51,8 @@ public class SQLGameDAO implements GameDAO {
         try {
             Connection conn = DatabaseManager.getConnection();
 
-            try (var preparedStatement = conn.prepareStatement("INSERT INTO games (gameID, whiteUsername, blackUsername, gameName, game) VALUES(?, ?, ?, ?, ?)")) {
+            try (var preparedStatement = conn.prepareStatement(
+                    "INSERT INTO games (gameID, whiteUsername, blackUsername, gameName, game) VALUES(?, ?, ?, ?, ?)")) {
                 preparedStatement.setInt(1, nextGameID);
                 preparedStatement.setString(2, null);
                 preparedStatement.setString(3, null);
@@ -101,7 +103,8 @@ public class SQLGameDAO implements GameDAO {
         try {
             Connection conn = DatabaseManager.getConnection();
 
-            try (var preparedStatement = conn.prepareStatement("UPDATE games SET whiteUsername=?, blackUsername=?, gameName=?, game=? WHERE gameID=?")) {
+            try (var preparedStatement = conn.prepareStatement(
+                    "UPDATE games SET whiteUsername=?, blackUsername=?, gameName=?, game=? WHERE gameID=?")) {
                 preparedStatement.setString(1, newData.whiteUsername());
                 preparedStatement.setString(2, newData.blackUsername());
                 preparedStatement.setString(3, newData.gameName());

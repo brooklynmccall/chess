@@ -16,7 +16,8 @@ public class JoinGameService {
         this.gameDAO = gameDAO;
     }
 
-    public void joinGame(JoinGameRequest joinGameRequest) throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
+    public void joinGame(JoinGameRequest joinGameRequest) throws DataAccessException, AlreadyTakenException,
+            BadRequestException, UnauthorizedException {
         try {
             if (joinGameRequest.authToken().equals("")
                     || joinGameRequest.authToken() == null) {
