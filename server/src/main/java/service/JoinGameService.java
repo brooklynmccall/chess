@@ -18,7 +18,7 @@ public class JoinGameService {
 
     public void joinGame(JoinGameRequest joinGameRequest) throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
         try {
-            if (joinGameRequest.authToken() == ""
+            if (joinGameRequest.authToken().equals("")
                     || joinGameRequest.authToken() == null) {
                 throw new BadRequestException("Error: bad request");
             }

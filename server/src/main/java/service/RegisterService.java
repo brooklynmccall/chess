@@ -18,11 +18,11 @@ public class RegisterService {
 
     public RegisterResult register(RegisterRequest registerRequest) throws AlreadyTakenException, BadRequestException, DataAccessException {
         try {
-            if (registerRequest.username() == ""
+            if (registerRequest.username().equals("")
                     || registerRequest.username() == null
-                    || registerRequest.password() == ""
+                    || registerRequest.password().equals("")
                     || registerRequest.password() == null
-                    || registerRequest.email() == ""
+                    || registerRequest.email().equals("")
                     || registerRequest.email() == null) {
                 throw new BadRequestException("Error: bad request");
             }

@@ -18,12 +18,12 @@ public class ClearTest {
     static final RegisterService REGISTER_SERVICE = new RegisterService(userDAO, authDAO);
     static final CreateGameService CREATE_GAME_SERVICE = new CreateGameService(authDAO, gameDAO);
 
-    void clear() {
+    void clear() throws DataAccessException {
         CLEAR_SERVICE.clear();
     }
 
     @Test
-    void clearUsersSuccess() throws AlreadyTakenException, BadRequestException {
+    void clearUsersSuccess() throws AlreadyTakenException, BadRequestException, DataAccessException {
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
         RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");
@@ -41,7 +41,7 @@ public class ClearTest {
     }
 
     @Test
-    void clearAuthSuccess() throws AlreadyTakenException, BadRequestException {
+    void clearAuthSuccess() throws AlreadyTakenException, BadRequestException, DataAccessException {
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
         RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");
@@ -59,7 +59,7 @@ public class ClearTest {
     }
 
     @Test
-    void clearGamesSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
+    void clearGamesSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
         RegisterRequest dracoRequest = new RegisterRequest("dmalfoy", "pottermustdie", "draco.malfoy@hogwarts.edu");
         RegisterResult draco = REGISTER_SERVICE.register(dracoRequest);
         String authToken = draco.authToken();

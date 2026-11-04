@@ -15,7 +15,7 @@ public class LogoutService {
     public void logout(String authToken) throws DataAccessException, UnauthorizedException {
         try {
             boolean success = authDAO.deleteAuth(authToken);
-            if (success == false || authToken == null) {
+            if (!success || authToken == null) {
                 throw new UnauthorizedException("Error: unauthorized");
             }
         } catch (DataAccessException e) {

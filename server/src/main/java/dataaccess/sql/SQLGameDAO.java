@@ -70,7 +70,7 @@ public class SQLGameDAO implements GameDAO {
 
     @Override
     public GameData[] listGames() throws DataAccessException {
-        List<GameData> games = new ArrayList<GameData>();
+        List<GameData> games = new ArrayList<>();
 
         try {
             Connection conn = DatabaseManager.getConnection();

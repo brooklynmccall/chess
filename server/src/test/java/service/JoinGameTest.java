@@ -23,7 +23,7 @@ public class JoinGameTest {
     static final JoinGameService JOIN_GAME_SERVICE = new JoinGameService(authDAO, gameDAO);
 
     @Test
-    void testJoinGameSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
+    void testJoinGameSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
         String authToken = harryResult.authToken();
@@ -40,7 +40,7 @@ public class JoinGameTest {
     }
 
     @Test
-    void testJoinGameFailure() throws DataAccessException, AlreadyTakenException, BadRequestException {
+    void testJoinGameFailure() throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
         CLEAR_SERVICE.clear();
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);

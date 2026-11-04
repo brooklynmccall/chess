@@ -14,7 +14,7 @@ public class RegisterTest {
     static final RegisterService REGISTER_SERVICE = new RegisterService(userDAO, authDAO);
 
     @Test
-    void testRegisterUsersSuccess() throws AlreadyTakenException, BadRequestException {
+    void testRegisterUsersSuccess() throws AlreadyTakenException, BadRequestException, DataAccessException {
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");
         RegisterRequest ronRequest = new RegisterRequest("rweasley", "chudleycannonsRgr8", "ron.weasley@hogwarts.edu");

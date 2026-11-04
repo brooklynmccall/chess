@@ -19,9 +19,9 @@ public class LoginService {
 
     public LoginResult login(LoginRequest loginRequest) throws DataAccessException, BadRequestException, UnauthorizedException {
         try{
-            if (loginRequest.username() == ""
+            if (loginRequest.username().equals("")
                     || loginRequest.username() == null
-                    || loginRequest.password() == ""
+                    || loginRequest.password().equals("")
                     || loginRequest.password() == null) {
                 throw new BadRequestException("Error: bad request");
             }
