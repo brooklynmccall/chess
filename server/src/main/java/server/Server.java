@@ -62,8 +62,14 @@ public class Server {
     }
 
     public int run(int desiredPort) {
-        javalin.start(desiredPort);
-        return javalin.port();
+        try {
+            DatabaseManager.createDatabase();
+            javalin.start(desiredPort);
+            return javalin.port();
+        } catch (DataAccessException e) {
+            System.err.println("Failed to initialize database: " + e.getMessage());
+            return -1;
+        }
     }
 
     public void stop() {
