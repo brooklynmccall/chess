@@ -17,12 +17,12 @@ public class RegisterTest {
     static final RegisterService REGISTER_SERVICE = new RegisterService(userDAO, authDAO);
     static final ClearService CLEAR_SERVICE = new ClearService(userDAO, authDAO, gameDAO);
 
-    void clear() {
+    void clear() throws DataAccessException {
         CLEAR_SERVICE.clear();
     }
 
     @Test
-    void testRegisterUsersSuccess() throws AlreadyTakenException, BadRequestException {
+    void testRegisterUsersSuccess() throws AlreadyTakenException, BadRequestException, DataAccessException {
         clear();
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");

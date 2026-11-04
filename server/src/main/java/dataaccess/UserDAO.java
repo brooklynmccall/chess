@@ -6,8 +6,8 @@ import java.sql.SQLException;
 
 public interface UserDAO {
 
-    UserData getUser (String username);
-    UserData createUser (String username, String password, String email);
-    void clearUsers ();
+    UserData getUser (String username) throws DataAccessException;
+    UserData createUser (String username, String password, String email) throws DataAccessException;
+    void clearUsers () throws DataAccessException;
 
 }

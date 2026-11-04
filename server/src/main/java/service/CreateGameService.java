@@ -1,9 +1,6 @@
 package service;
 
-import dataaccess.AuthDAO;
-import dataaccess.BadRequestException;
-import dataaccess.DataAccessException;
-import dataaccess.GameDAO;
+import dataaccess.*;
 import model.AuthData;
 import model.GameData;
 import service.request.CreateGameRequest;
@@ -18,20 +15,24 @@ public class CreateGameService {
         this.gameDAO = gameDAO;
     }
 
-    public int createGame(CreateGameRequest createGameRequest) throws DataAccessException, BadRequestException {
-        if (createGameRequest.authToken() == ""
-                || createGameRequest.authToken() == null
-                || createGameRequest.gameName() == ""
-                || createGameRequest.gameName() == null) {
-            throw new BadRequestException("Error: bad request");
-        }
-        AuthData auth = authDAO.getAuth(createGameRequest.authToken());
-        if (auth == null) {
-            throw new DataAccessException("Error: unauthorized");
-        }
-        GameData game = gameDAO.createGame(createGameRequest.gameName());
+    public int createGame(CreateGameRequest createGameRequest) throws DataAccessException, BadRequestException, UnauthorizedException {
+        try {
+            if (createGameRequest.authToken() == ""
+                    || createGameRequest.authToken() == null
+                    || createGameRequest.gameName() == ""
+                    || createGameRequest.gameName() == null) {
+                throw new BadRequestException("Error: bad request");
+            }
+            AuthData auth = authDAO.getAuth(createGameRequest.authToken());
+            if (auth == null) {
+                throw new UnauthorizedException("Error: unauthorized");
+            }
+            GameData game = gameDAO.createGame(createGameRequest.gameName());
 
-        return game.gameID();
+            return game.gameID();
+        } catch (DataAccessException e) {
+            throw new DataAccessException(e.getMessage());
+        }
     }
 
 }

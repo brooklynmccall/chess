@@ -24,12 +24,12 @@ public class LoginTest {
     static final LogoutService LOGOUT_SERVICE = new LogoutService(authDAO);
     static final ClearService CLEAR_SERVICE = new ClearService(userDAO, authDAO, gameDAO);
 
-    void clear() {
+    void clear() throws DataAccessException {
         CLEAR_SERVICE.clear();
     }
 
     @Test
-    void testLogoutUsersSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
+    void testLogoutUsersSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
         clear();
 
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
@@ -54,17 +54,17 @@ public class LoginTest {
     }
 
     @Test
-    void testLogoutUsersFailure() throws DataAccessException, AlreadyTakenException, BadRequestException {
+    void testLogoutUsersFailure() throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
         clear();
         RegisterRequest dracoRequest = new RegisterRequest("dmalfoy", "pottermustdie", "draco.malfoy@hogwarts.edu");
         RegisterResult draco = REGISTER_SERVICE.register(dracoRequest);
 
         LOGOUT_SERVICE.logout(draco.authToken());
 
-        assertThrows(DataAccessException.class, () -> LOGIN_SERVICE.login(new LoginRequest("dmalfoy", "ilovevoldy")));
+        assertThrows(UnauthorizedException.class, () -> LOGIN_SERVICE.login(new LoginRequest("dmalfoy", "ilovevoldy")));
         assertNull(authDAO.getAuth(draco.authToken()));
 
-        assertThrows(DataAccessException.class, () -> LOGIN_SERVICE.login(new LoginRequest("llovegood", "thequibbler")));
+        assertThrows(UnauthorizedException.class, () -> LOGIN_SERVICE.login(new LoginRequest("llovegood", "thequibbler")));
 
     }
 

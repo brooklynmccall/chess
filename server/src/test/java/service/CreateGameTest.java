@@ -18,7 +18,7 @@ public class CreateGameTest {
     static final CreateGameService CREATE_GAME_SERVICE = new CreateGameService(authDAO, gameDAO);
 
     @Test
-    void testCreateGameSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException {
+    void testCreateGameSuccess() throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
         RegisterRequest harryRequest = new RegisterRequest("hpotter", "jameslilyharry", "harry.potter@hogwarts.edu");
         RegisterResult harryResult = REGISTER_SERVICE.register(harryRequest);
 
@@ -32,10 +32,10 @@ public class CreateGameTest {
     }
 
     @Test
-    void testCreateGameFail() throws DataAccessException {
+    void testCreateGameFail() {
         CreateGameRequest gameRequest = new CreateGameRequest("This is my magic authToken.", "Wizard's Chess");
 
-        assertThrows(DataAccessException.class, () -> CREATE_GAME_SERVICE.createGame(gameRequest));
+        assertThrows(UnauthorizedException.class, () -> CREATE_GAME_SERVICE.createGame(gameRequest));
 
     }
 }

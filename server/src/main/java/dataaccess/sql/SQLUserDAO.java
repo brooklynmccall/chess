@@ -12,7 +12,7 @@ import java.sql.SQLException;
 public class SQLUserDAO implements UserDAO {
 
     @Override
-    public UserData getUser(String username) {
+    public UserData getUser(String username) throws DataAccessException {
         try {
             Connection conn = DatabaseManager.getConnection();
 
@@ -30,14 +30,13 @@ public class SQLUserDAO implements UserDAO {
                 }
             }
         } catch (DataAccessException | SQLException e) {
-            System.out.println(e.getMessage());
-            return null;
+            throw new DataAccessException(e.getMessage());
         }
         return null;
     }
 
     @Override
-    public UserData createUser(String username, String password, String email) {
+    public UserData createUser(String username, String password, String email) throws DataAccessException {
         String passwordHash = BCrypt.hashpw(password, BCrypt.gensalt());
         UserData user = new UserData(username, passwordHash, email);
         try {
@@ -53,13 +52,12 @@ public class SQLUserDAO implements UserDAO {
                 return user;
             }
         } catch (DataAccessException | SQLException e) {
-            System.out.println(e.getMessage());
-            return null;
+            throw new DataAccessException(e.getMessage());
         }
     }
 
     @Override
-    public void clearUsers() {
+    public void clearUsers() throws DataAccessException {
         try {
             Connection conn = DatabaseManager.getConnection();
 
@@ -67,7 +65,7 @@ public class SQLUserDAO implements UserDAO {
                 preparedStatement.executeUpdate();
             }
         } catch (DataAccessException | SQLException e) {
-            System.out.println(e.getMessage());
+            throw new DataAccessException(e.getMessage());
         }
     }
 }

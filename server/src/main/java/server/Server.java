@@ -52,7 +52,9 @@ public class Server {
         javalin.get("/game", this::listGames);
         javalin.post("/game", this::createGame);
         javalin.put("/game", this::joinGame);
+
         javalin.exception(DataAccessException.class, this::dataAccessExceptionHandler);
+        javalin.exception(UnauthorizedException.class, this::unauthorizedExceptionHandler);
         javalin.exception(AlreadyTakenException.class, this::alreadyTakenExceptionHandler);
         javalin.exception(BadRequestException.class, this::badRequestExceptionHandler);
         javalin.exception(JsonSyntaxException.class, this::jsonSyntaxExceptionHandler);
@@ -69,6 +71,11 @@ public class Server {
     }
 
     private void dataAccessExceptionHandler(DataAccessException ex, Context ctx) {
+        ctx.status(500);
+        ctx.result(new Gson().toJson(Map.of("message", ex.getMessage())));
+    }
+
+    private void unauthorizedExceptionHandler(UnauthorizedException ex, Context ctx) {
         ctx.status(401);
         ctx.result(new Gson().toJson(Map.of("message", ex.getMessage())));
     }
@@ -88,13 +95,13 @@ public class Server {
         ctx.result(new Gson().toJson(Map.of("message", "Error: unauthorized")));
     }
 
-    private void clear(Context ctx) {
+    private void clear(Context ctx) throws DataAccessException {
         clearService.clear();
         ctx.status(200);
         ctx.result(new Gson().toJson(Map.of()));
     }
 
-    private void register(Context ctx) throws AlreadyTakenException, BadRequestException {
+    private void register(Context ctx) throws AlreadyTakenException, BadRequestException, DataAccessException {
         RegisterRequest request = new Gson().fromJson(ctx.body(), RegisterRequest.class);
         RegisterResult result = registerService.register(request);
 
@@ -102,7 +109,7 @@ public class Server {
         ctx.result(new Gson().toJson(result));
     }
 
-    private void login(Context ctx) throws DataAccessException, BadRequestException {
+    private void login(Context ctx) throws DataAccessException, BadRequestException, UnauthorizedException {
         LoginRequest request = new Gson().fromJson(ctx.body(), LoginRequest.class);
         LoginResult result = loginService.login(request);
 
@@ -110,7 +117,7 @@ public class Server {
         ctx.result(new Gson().toJson(result));
     }
 
-    private void logout(Context ctx) throws DataAccessException {
+    private void logout(Context ctx) throws DataAccessException, UnauthorizedException {
         String authToken = new Gson().fromJson(ctx.header("Authorization"), String.class);
         logoutService.logout(authToken);
 
@@ -118,7 +125,7 @@ public class Server {
         ctx.result(new Gson().toJson(Map.of()));
     }
 
-    private void listGames(Context ctx) throws DataAccessException {
+    private void listGames(Context ctx) throws DataAccessException, UnauthorizedException {
         String authToken = new Gson().fromJson(ctx.header("Authorization"), String.class);
         ListGamesResult games = listGamesService.listGames(authToken);
 
@@ -126,7 +133,7 @@ public class Server {
         ctx.result(new Gson().toJson(games));
     }
 
-    private void createGame(Context ctx) throws DataAccessException, BadRequestException {
+    private void createGame(Context ctx) throws DataAccessException, BadRequestException, UnauthorizedException {
         String authToken = new Gson().fromJson(ctx.header("Authorization"), String.class);
         Map<String, String> bodyMap = new Gson().fromJson(ctx.body(), Map.class);
         String gameName = bodyMap.get("gameName");
@@ -137,7 +144,7 @@ public class Server {
         ctx.result(new Gson().toJson(Map.of("gameID", gameID)));
     }
 
-    private void joinGame(Context ctx) throws DataAccessException, AlreadyTakenException, BadRequestException {
+    private void joinGame(Context ctx) throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {
         String authToken = new Gson().fromJson(ctx.header("Authorization"), String.class);
         Map<String, Object> bodyMap = new Gson().fromJson(ctx.body(), Map.class);
         if (bodyMap.get("playerColor") == null

@@ -1,6 +1,7 @@
 package service;
 
 import dataaccess.AuthDAO;
+import dataaccess.DataAccessException;
 import dataaccess.GameDAO;
 import dataaccess.UserDAO;
 
@@ -16,10 +17,14 @@ public class ClearService {
         this.gameDAO = gameDAO;
     }
 
-    public void clear() {
-        userDAO.clearUsers();
-        authDAO.clearAuths();
-        gameDAO.clearGames();
+    public void clear() throws DataAccessException {
+        try {
+            userDAO.clearUsers();
+            authDAO.clearAuths();
+            gameDAO.clearGames();
+        } catch (DataAccessException e) {
+            throw new DataAccessException(e.getMessage());
+        }
     }
 
 }

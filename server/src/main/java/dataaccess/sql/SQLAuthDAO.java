@@ -11,7 +11,7 @@ import java.sql.SQLException;
 public class SQLAuthDAO implements AuthDAO {
 
     @Override
-    public AuthData getAuth(String authToken) {
+    public AuthData getAuth(String authToken) throws DataAccessException {
         try {
             Connection conn = DatabaseManager.getConnection();
 
@@ -27,13 +27,13 @@ public class SQLAuthDAO implements AuthDAO {
                 }
             }
         } catch (DataAccessException | SQLException e) {
-            return null;
+            throw new DataAccessException(e.getMessage());
         }
         return null;
     }
 
     @Override
-    public AuthData createAuth(String username) {
+    public AuthData createAuth(String username) throws DataAccessException {
         String authToken = AuthDAO.generateToken();
         AuthData auth = new AuthData(authToken, username);
 
@@ -49,13 +49,12 @@ public class SQLAuthDAO implements AuthDAO {
                 return auth;
             }
         } catch (DataAccessException | SQLException e) {
-            System.out.println(e.getMessage());
-            return null;
+            throw new DataAccessException(e.getMessage());
         }
     }
 
     @Override
-    public boolean deleteAuth(String authToken) {
+    public boolean deleteAuth(String authToken) throws DataAccessException {
         try {
             Connection conn = DatabaseManager.getConnection();
 
@@ -68,13 +67,12 @@ public class SQLAuthDAO implements AuthDAO {
             }
             return true;
         } catch (DataAccessException | SQLException e) {
-            System.out.println(e.getMessage());
-            return false;
+            throw new DataAccessException(e.getMessage());
         }
     }
 
     @Override
-    public void clearAuths() {
+    public void clearAuths() throws DataAccessException {
         try {
             Connection conn = DatabaseManager.getConnection();
 
@@ -82,7 +80,7 @@ public class SQLAuthDAO implements AuthDAO {
                 preparedStatement.executeUpdate();
             }
         } catch (DataAccessException | SQLException e) {
-            System.out.println(e.getMessage());
+            throw new DataAccessException(e.getMessage());
         }
     }
 }

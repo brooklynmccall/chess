@@ -17,7 +17,7 @@ public class SQLGameDAO implements GameDAO {
     private int nextGameID = 1;
 
     @Override
-    public GameData getGame(int gameID) {
+    public GameData getGame(int gameID) throws DataAccessException{
         try {
             Connection conn = DatabaseManager.getConnection();
 
@@ -37,13 +37,13 @@ public class SQLGameDAO implements GameDAO {
                 }
             }
         } catch (DataAccessException | SQLException e) {
-            return null;
+            throw new DataAccessException(e.getMessage());
         }
         return null;
     }
 
     @Override
-    public GameData createGame(String gameName) {
+    public GameData createGame(String gameName) throws DataAccessException {
         ChessGame chessGame = new ChessGame();
         GameData gameData = new GameData(nextGameID, null, null, gameName, chessGame);
         String stringGame = new Gson().toJson(chessGame);
@@ -64,12 +64,12 @@ public class SQLGameDAO implements GameDAO {
                 return gameData;
             }
         } catch (DataAccessException | SQLException e) {
-            return null;
+            throw new DataAccessException(e.getMessage());
         }
     }
 
     @Override
-    public GameData[] listGames() {
+    public GameData[] listGames() throws DataAccessException {
         List<GameData> games = new ArrayList<GameData>();
 
         try {
@@ -81,7 +81,7 @@ public class SQLGameDAO implements GameDAO {
                         int new_gameID = rs.getInt("gameID");
                         String whiteUsername = rs.getString("whiteUsername");
                         String blackUsername = rs.getString("blackUsername");
-                        String gameName = rs.getString("whiteUsername");
+                        String gameName = rs.getString("gameName");
                         String json = rs.getString("game");
                         ChessGame game = new Gson().fromJson(json, ChessGame.class);
 
@@ -91,13 +91,12 @@ public class SQLGameDAO implements GameDAO {
             }
             return games.toArray(new GameData[0]);
         } catch (DataAccessException | SQLException e) {
-            System.out.println(e.getMessage());
-            return null;
+            throw new DataAccessException(e.getMessage());
         }
     }
 
     @Override
-    public GameData updateGame(int gameID, GameData newData) {
+    public GameData updateGame(int gameID, GameData newData) throws DataAccessException {
         String stringGame = new Gson().toJson(newData.game());
         try {
             Connection conn = DatabaseManager.getConnection();
@@ -114,13 +113,12 @@ public class SQLGameDAO implements GameDAO {
                 return getGame(gameID);
             }
         } catch (DataAccessException | SQLException e) {
-            System.out.println(e.getMessage());
-            return null;
+            throw new DataAccessException(e.getMessage());
         }
     }
 
     @Override
-    public void clearGames() {
+    public void clearGames() throws DataAccessException {
         try {
             Connection conn = DatabaseManager.getConnection();
 
@@ -128,7 +126,7 @@ public class SQLGameDAO implements GameDAO {
                 preparedStatement.executeUpdate();
             }
         } catch (DataAccessException | SQLException e) {
-            System.out.println(e.getMessage());
+            throw new DataAccessException(e.getMessage());
         }
     }
 }

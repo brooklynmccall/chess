@@ -3,6 +3,7 @@ package service;
 import dataaccess.AuthDAO;
 import dataaccess.DataAccessException;
 import dataaccess.GameDAO;
+import dataaccess.UnauthorizedException;
 import model.AuthData;
 import service.result.ListGamesResult;
 
@@ -16,12 +17,16 @@ public class ListGamesService {
         this.gameDAO = gameDAO;
     }
 
-    public ListGamesResult listGames(String authToken) throws DataAccessException {
-        AuthData auth = authDAO.getAuth(authToken);
-        if (auth == null) {
-            throw new DataAccessException("Error: unauthorized");
+    public ListGamesResult listGames(String authToken) throws DataAccessException, UnauthorizedException {
+        try {
+            AuthData auth = authDAO.getAuth(authToken);
+            if (auth == null) {
+                throw new UnauthorizedException("Error: unauthorized");
+            }
+            return new ListGamesResult(gameDAO.listGames());
+        } catch (DataAccessException e) {
+            throw new DataAccessException(e.getMessage());
         }
-        return new ListGamesResult(gameDAO.listGames());
     }
 
 }

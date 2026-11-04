@@ -64,7 +64,7 @@ public class DatabaseManager {
             }
 
         } catch (SQLException ex) {
-            throw new DataAccessException("failed to create database" + ex.getMessage(), ex);
+            throw new DataAccessException("Error: failed to create database" + ex.getMessage(), ex);
         }
 
     }
@@ -88,7 +88,7 @@ public class DatabaseManager {
             conn.setCatalog(databaseName);
             return conn;
         } catch (SQLException ex) {
-            throw new DataAccessException("failed to get connection" + ex.getMessage(), ex);
+            throw new DataAccessException("Error: failed to get connection" + ex.getMessage(), ex);
         }
     }
 

@@ -20,7 +20,7 @@ public class LogoutTest {
     static final LogoutService LOGOUT_SERVICE = new LogoutService(authDAO);
     static final ClearService CLEAR_SERVICE = new ClearService(userDAO, authDAO, gameDAO);
 
-    void clear() {
+    void clear() throws DataAccessException {
         CLEAR_SERVICE.clear();
     }
 
@@ -51,9 +51,9 @@ public class LogoutTest {
     @Test
     void testLogoutUsersFailure() throws DataAccessException {
         clear();
-        assertThrows(DataAccessException.class, () -> LOGOUT_SERVICE.logout("Alohamora"));
-        assertThrows(DataAccessException.class, () -> LOGOUT_SERVICE.logout("Wingardium leviosa"));
-        assertThrows(DataAccessException.class, () -> LOGOUT_SERVICE.logout("Expelliarmus"));
+        assertThrows(UnauthorizedException.class, () -> LOGOUT_SERVICE.logout("Alohamora"));
+        assertThrows(UnauthorizedException.class, () -> LOGOUT_SERVICE.logout("Wingardium leviosa"));
+        assertThrows(UnauthorizedException.class, () -> LOGOUT_SERVICE.logout("Expelliarmus"));
     }
 
 }

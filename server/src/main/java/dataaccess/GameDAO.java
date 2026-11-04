@@ -4,9 +4,9 @@ import model.GameData;
 
 public interface GameDAO {
 
-    GameData getGame (int gameID);
-    GameData createGame (String gameName);
-    GameData[] listGames ();
-    GameData updateGame(int gameID, GameData newData);
-    void clearGames ();
+    GameData getGame(int gameID) throws DataAccessException;
+    GameData createGame(String gameName) throws DataAccessException;
+    GameData[] listGames() throws DataAccessException;
+    GameData updateGame(int gameID, GameData newData) throws DataAccessException;
+    void clearGames() throws DataAccessException;
 }

@@ -39,10 +39,10 @@ public class LogoutTest {
     }
 
     @Test
-    void testLogoutUsersFailure() throws DataAccessException {
-        assertThrows(DataAccessException.class, () -> LOGOUT_SERVICE.logout("Alohamora"));
-        assertThrows(DataAccessException.class, () -> LOGOUT_SERVICE.logout("Wingardium leviosa"));
-        assertThrows(DataAccessException.class, () -> LOGOUT_SERVICE.logout("Expelliarmus"));
+    void testLogoutUsersFailure() {
+        assertThrows(UnauthorizedException.class, () -> LOGOUT_SERVICE.logout("Alohamora"));
+        assertThrows(UnauthorizedException.class, () -> LOGOUT_SERVICE.logout("Wingardium leviosa"));
+        assertThrows(UnauthorizedException.class, () -> LOGOUT_SERVICE.logout("Expelliarmus"));
     }
 
 }

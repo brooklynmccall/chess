@@ -1,9 +1,6 @@
 package service;
 
-import dataaccess.AuthDAO;
-import dataaccess.BadRequestException;
-import dataaccess.DataAccessException;
-import dataaccess.UserDAO;
+import dataaccess.*;
 import model.AuthData;
 import model.UserData;
 import org.mindrot.jbcrypt.BCrypt;
@@ -20,19 +17,25 @@ public class LoginService {
         this.authDAO = authDAO;
     }
 
-    public LoginResult login(LoginRequest loginRequest) throws DataAccessException, BadRequestException {
-        if (loginRequest.username() == ""
-                || loginRequest.username() == null
-                || loginRequest.password() == ""
-                || loginRequest.password() == null) {
-            throw new BadRequestException("Error: bad request");
-        }
-        UserData user = userDAO.getUser(loginRequest.username());
-        if (user == null || !BCrypt.checkpw(loginRequest.password(), user.password())) {
-            throw new DataAccessException("Error: unauthorized");
-        }
-        AuthData auth = authDAO.createAuth(user.username());
+    public LoginResult login(LoginRequest loginRequest) throws DataAccessException, BadRequestException, UnauthorizedException {
+        try{
+            if (loginRequest.username() == ""
+                    || loginRequest.username() == null
+                    || loginRequest.password() == ""
+                    || loginRequest.password() == null) {
+                throw new BadRequestException("Error: bad request");
+            }
+            UserData user = userDAO.getUser(loginRequest.username());
+            if (user == null || !BCrypt.checkpw(loginRequest.password(), user.password())) {
+                throw new UnauthorizedException("Error: unauthorized");
+            }
+            AuthData auth = authDAO.createAuth(user.username());
 
-        return new LoginResult(user.username(), auth.authToken());
+            return new LoginResult(user.username(), auth.authToken());
+
+        } catch (DataAccessException e) {
+            throw new DataAccessException(e.getMessage());
+        }
+
     }
 }
