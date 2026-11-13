@@ -20,6 +20,11 @@ public class ServerFacade {
         serverPort = port;
     }
 
+    public void clear() throws ResponseException {
+        var request = buildRequest("DELETE", "/db", null);
+        sendRequest(request);
+    }
+
     public RegisterResult register(RegisterRequest registerRequest) throws ResponseException {
         var request = buildRequest("POST", "/user", registerRequest);
         var response = sendRequest(request);

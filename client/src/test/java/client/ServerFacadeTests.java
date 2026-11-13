@@ -1,18 +1,25 @@
 package client;
 
+import exception.ResponseException;
 import org.junit.jupiter.api.*;
 import server.Server;
+import server.ServerFacade;
+import service.request.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public class ServerFacadeTests {
 
     private static Server server;
+    static ServerFacade facade;
 
     @BeforeAll
     public static void init() {
         server = new Server();
         var port = server.run(0);
         System.out.println("Started test HTTP server on " + port);
+        facade = new ServerFacade(port);
     }
 
     @AfterAll
@@ -20,10 +27,29 @@ public class ServerFacadeTests {
         server.stop();
     }
 
+    @BeforeEach
+    public void clear() throws Exception {
+        facade.clear();
+    }
+
 
     @Test
-    public void sampleTest() {
-        Assertions.assertTrue(true);
+    public void testClear() throws Exception {
+        assertDoesNotThrow(facade::clear);
+    }
+
+    @Test
+    public void testRegisterSuccess() throws Exception {
+        RegisterRequest request = (new RegisterRequest("player1", "password", "p1@email.com"));
+        var authData = facade.register(request);
+        assertTrue(authData.authToken().length() > 10);
+    }
+
+    @Test
+    public void testRegisterFailure() throws Exception {
+        RegisterRequest request = (new RegisterRequest("player1", "password", "p1@email.com"));
+        facade.register(request);
+        assertThrows(ResponseException.class, () -> facade.register(request));
     }
 
 }
