@@ -1,10 +1,10 @@
-package dataaccess;
+package dataaccess.memory;
 
+import dataaccess.AuthDAO;
 import model.AuthData;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 public class MemoryAuthDAO implements AuthDAO {
 

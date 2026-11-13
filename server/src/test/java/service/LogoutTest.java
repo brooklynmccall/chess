@@ -1,6 +1,8 @@
 package service;
 
 import dataaccess.*;
+import dataaccess.memory.MemoryAuthDAO;
+import dataaccess.memory.MemoryUserDAO;
 import org.junit.jupiter.api.Test;
 import service.request.RegisterRequest;
 import service.result.RegisterResult;
