@@ -11,6 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest.BodyPublisher;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.util.Map;
 
 public class ServerFacade {
     private final HttpClient client = HttpClient.newHttpClient();
@@ -22,7 +23,8 @@ public class ServerFacade {
 
     public void clear() throws ResponseException {
         var request = buildRequest("DELETE", "/db", null);
-        sendRequest(request);
+        var response = sendRequest(request);
+        handleResponse(response, null);
     }
 
     public RegisterResult register(RegisterRequest registerRequest) throws ResponseException {
@@ -31,12 +33,52 @@ public class ServerFacade {
         return handleResponse(response, RegisterResult.class);
     }
 
+    public LoginResult login(LoginRequest loginRequest) throws ResponseException {
+        var request = buildRequest("POST", "/session", loginRequest);
+        var response = sendRequest(request);
+        return handleResponse(response, LoginResult.class);
+    }
+
+    public void logout(String authToken) throws ResponseException {
+        Map<String, String> authHeader = Map.of("Authorization", authToken);
+        var request = buildRequest("DELETE", "/session", null, authHeader);
+        var response = sendRequest(request);
+        handleResponse(response, null);
+    }
+
+    public ListGamesResult listGames(String authToken) throws ResponseException {
+        Map<String, String> authHeader = Map.of("Authorization", authToken);
+        var request = buildRequest("GET", "/game", null, authHeader);
+        var response = sendRequest(request);
+        return handleResponse(response, ListGamesResult.class);
+    }
+
+    public int createGame(CreateGameRequest createGameRequest) throws ResponseException {
+        Map<String, String> authHeader = Map.of("Authorization", createGameRequest.authToken());
+        var request = buildRequest("POST", "/session", createGameRequest, authHeader);
+        var response = sendRequest(request);
+        return handleResponse(response, int.class);
+    }
+
     private HttpRequest buildRequest(String method, String path, Object body) {
         var request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + serverPort + path))
                 .method(method, makeRequestBody(body));
         if (body != null) {
             request.setHeader("Content-Type", "application/json");
+        }
+        return request.build();
+    }
+
+    private HttpRequest buildRequest(String method, String path, Object body, Map<String, String> headers) {
+        var request = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + serverPort + path))
+                .method(method, makeRequestBody(body));
+        if (body != null) {
+            request.setHeader("Content-Type", "application/json");
+        }
+        if (headers != null) {
+            headers.forEach(request::setHeader);
         }
         return request.build();
     }
@@ -58,11 +100,11 @@ public class ServerFacade {
     }
 
     private <T> T handleResponse(HttpResponse<String> response, Class<T> responseClass) throws ResponseException {
-        var status = response.statusCode();
+        int status = response.statusCode();
         if (!isSuccessful(status)) {
             var body = response.body();
             if (body != null) {
-                throw ResponseException.fromJson(body);
+                throw ResponseException.fromJson(status, body);
             }
 
             throw new ResponseException(ResponseException.fromHttpStatusCode(status), "other failure: " + status);

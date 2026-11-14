@@ -49,7 +49,55 @@ public class ServerFacadeTests {
     public void testRegisterFailure() throws Exception {
         RegisterRequest request = (new RegisterRequest("player1", "password", "p1@email.com"));
         facade.register(request);
-        assertThrows(ResponseException.class, () -> facade.register(request));
+        ResponseException error = assertThrows(ResponseException.class, () -> facade.register(request));
+        assert(error.code() == ResponseException.Code.AlreadyTakenError);
+
+    }
+
+    @Test
+    public void testLogoutSuccess() throws Exception {
+        RegisterRequest request = (new RegisterRequest("player1", "password", "p1@email.com"));
+        var authData = facade.register(request);
+        assertDoesNotThrow(() -> facade.logout(authData.authToken()));
+    }
+
+    @Test
+    public void testLogoutFailure() throws Exception {
+        RegisterRequest request = (new RegisterRequest("player1", "password", "p1@email.com"));
+        facade.register(request);
+        ResponseException error = assertThrows(ResponseException.class, () -> facade.logout("Alohamora"));
+        assert(error.code() == ResponseException.Code.AuthorizationError);
+    }
+
+    @Test
+    public void testLoginSuccess() throws Exception {
+        RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
+        var authData = facade.register(registerRequest);
+        facade.logout(authData.authToken());
+
+        LoginRequest loginRequest = (new LoginRequest("player1", "password"));
+        var newAuthData = facade.login(loginRequest);
+        assertTrue(newAuthData.authToken().length() > 10);
+    }
+
+    @Test
+    public void testLoginFailure() throws Exception {
+        RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
+        var authData = facade.register(registerRequest);
+        facade.logout(authData.authToken());
+
+        LoginRequest loginRequest = (new LoginRequest("player1", "wrongPassword"));
+        ResponseException error = assertThrows(ResponseException.class, () -> facade.login(loginRequest));
+        assert(error.code() == ResponseException.Code.AuthorizationError);
+    }
+
+    @Test
+    public void testCreateGame() throws Exception {
+        RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
+        var authData = facade.register(registerRequest);
+        CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "game1");
+        int gameID = facade.createGame(createGameRequest);
+        assertEquals(gameID, 1);
     }
 
 }
