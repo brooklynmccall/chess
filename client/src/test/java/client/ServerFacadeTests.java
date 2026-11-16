@@ -134,6 +134,14 @@ public class ServerFacadeTests {
         assert(error.code() == ResponseException.Code.ClientError);
     }
 
+    @Test
+    @Order(2)
+    public void testJoinGameSuccess() throws Exception {
+        RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
+        var authData = facade.register(registerRequest);
+        CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "game1");
+        int gameID = facade.createGame(createGameRequest).gameID();
 
+    }
 
 }

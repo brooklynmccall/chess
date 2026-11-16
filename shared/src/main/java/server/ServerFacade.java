@@ -61,7 +61,13 @@ public class ServerFacade {
         return handleResponse(response, CreateGameResult.class);
     }
 
-    public
+    public void joinGame(JoinGameRequest joinGameRequest) throws ResponseException {
+        Map<String, String> authHeader = Map.of("Authorization", joinGameRequest.authToken());
+        Map<String, ?> body = Map.of("playerColor", joinGameRequest.color(), "gameID", joinGameRequest.gameID());
+        var request = buildRequest("PUT", "/game", body, authHeader);
+        var response = sendRequest(request);
+        handleResponse(response, null);
+    }
 
     private HttpRequest buildRequest(String method, String path, Object body) {
         var request = HttpRequest.newBuilder()
