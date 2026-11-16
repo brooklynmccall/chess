@@ -10,6 +10,7 @@ import service.result.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class ServerFacadeTests {
 
     private static Server server;
@@ -52,7 +53,6 @@ public class ServerFacadeTests {
         facade.register(request);
         ResponseException error = assertThrows(ResponseException.class, () -> facade.register(request));
         assert(error.code() == ResponseException.Code.AlreadyTakenError);
-
     }
 
     @Test
@@ -93,21 +93,47 @@ public class ServerFacadeTests {
     }
 
     @Test
+    @Order(1)
     public void testCreateGameSuccess() throws Exception {
         RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
         var authData = facade.register(registerRequest);
         CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "game1");
         CreateGameResult createGameResult = facade.createGame(createGameRequest);
-        assertEquals(createGameResult.gameID(), 1);
+        assertEquals(1, createGameResult.gameID());
     }
 
     @Test
     public void testCreateGameFailure() throws Exception {
         RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
         var authData = facade.register(registerRequest);
-        CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "game1");
-        CreateGameResult createGameResult = facade.createGame(createGameRequest);
-        assertEquals(createGameResult.gameID(), 1);
+        CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "");
+        ResponseException error = assertThrows(ResponseException.class, () -> facade.createGame(createGameRequest));
+        assert(error.code() == ResponseException.Code.ClientError);
     }
+
+    @Test
+    public void testListGamesSuccess() throws Exception {
+        RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
+        var authData = facade.register(registerRequest);
+        CreateGameRequest request1 = new CreateGameRequest(authData.authToken(), "game1");
+        facade.createGame(request1);
+        CreateGameRequest request2 = new CreateGameRequest(authData.authToken(), "game2");
+        facade.createGame(request2);
+        CreateGameRequest request3 = new CreateGameRequest(authData.authToken(), "game3");
+        facade.createGame(request3);
+        ListGamesResult gamesResult = facade.listGames(authData.authToken());
+        assertEquals(3, gamesResult.games().length);
+    }
+
+    @Test
+    public void testListGamesFailure() throws Exception {
+        RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
+        var authData = facade.register(registerRequest);
+        CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "");
+        ResponseException error = assertThrows(ResponseException.class, () -> facade.createGame(createGameRequest));
+        assert(error.code() == ResponseException.Code.ClientError);
+    }
+
+
 
 }

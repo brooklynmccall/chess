@@ -61,6 +61,8 @@ public class ServerFacade {
         return handleResponse(response, CreateGameResult.class);
     }
 
+    public
+
     private HttpRequest buildRequest(String method, String path, Object body) {
         var request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + serverPort + path))

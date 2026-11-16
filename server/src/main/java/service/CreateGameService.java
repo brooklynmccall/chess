@@ -18,9 +18,9 @@ public class CreateGameService {
 
     public CreateGameResult createGame(CreateGameRequest createGameRequest) throws DataAccessException, BadRequestException, UnauthorizedException {
         try {
-            if (createGameRequest.authToken() == ("")
+            if (createGameRequest.authToken().equals("")
                     || createGameRequest.authToken() == null
-                    || createGameRequest.gameName() == ("")
+                    || createGameRequest.gameName().equals("")
                     || createGameRequest.gameName() == null) {
                 throw new BadRequestException("Error: bad request");
             }
