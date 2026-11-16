@@ -1,11 +1,16 @@
 package client;
 
+import chess.ChessGame;
 import exception.ResponseException;
+import model.GameData;
 import org.junit.jupiter.api.*;
 import server.Server;
 import server.ServerFacade;
 import service.request.*;
 import service.result.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -139,9 +144,17 @@ public class ServerFacadeTests {
     public void testJoinGameSuccess() throws Exception {
         RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
         var authData = facade.register(registerRequest);
+
         CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "game1");
         int gameID = facade.createGame(createGameRequest).gameID();
 
+        JoinGameRequest joinGameRequest = new JoinGameRequest(authData.authToken(), ChessGame.TeamColor.BLACK, gameID);
+        assertDoesNotThrow(() -> facade.joinGame(joinGameRequest));
+
+        ListGamesResult result = facade.listGames(authData.authToken());
+        GameData[] games = {new GameData(gameID, null, "player1", "game1", new ChessGame())};
+        ListGamesResult expected = new ListGamesResult(games);
+        assert(expected.equals(result));
     }
 
 }
