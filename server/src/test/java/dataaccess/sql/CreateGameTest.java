@@ -7,6 +7,7 @@ import service.CreateGameService;
 import service.RegisterService;
 import service.request.CreateGameRequest;
 import service.request.RegisterRequest;
+import service.result.CreateGameResult;
 import service.result.RegisterResult;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -35,9 +36,9 @@ public class CreateGameTest {
         String authToken = harryResult.authToken();
 
         CreateGameRequest gameRequest = new CreateGameRequest(authToken, "Wizard's Chess");
-        int gameID = CREATE_GAME_SERVICE.createGame(gameRequest);
+        CreateGameResult gameResult = CREATE_GAME_SERVICE.createGame(gameRequest);
 
-        assertNotNull(gameDAO.getGame(gameID));
+        assertNotNull(gameDAO.getGame(gameResult.gameID()));
 
     }
 

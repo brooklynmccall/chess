@@ -4,6 +4,7 @@ import dataaccess.*;
 import model.AuthData;
 import model.GameData;
 import service.request.CreateGameRequest;
+import service.result.CreateGameResult;
 
 public class CreateGameService {
 
@@ -15,7 +16,7 @@ public class CreateGameService {
         this.gameDAO = gameDAO;
     }
 
-    public int createGame(CreateGameRequest createGameRequest) throws DataAccessException, BadRequestException, UnauthorizedException {
+    public CreateGameResult createGame(CreateGameRequest createGameRequest) throws DataAccessException, BadRequestException, UnauthorizedException {
         try {
             if (createGameRequest.authToken() == ("")
                     || createGameRequest.authToken() == null
@@ -29,7 +30,7 @@ public class CreateGameService {
             }
             GameData game = gameDAO.createGame(createGameRequest.gameName());
 
-            return game.gameID();
+            return new CreateGameResult(game.gameID());
         } catch (DataAccessException e) {
             throw new DataAccessException(e.getMessage());
         }

@@ -144,10 +144,10 @@ public class Server {
         Map<String, String> bodyMap = new Gson().fromJson(ctx.body(), Map.class);
         String gameName = bodyMap.get("gameName");
         CreateGameRequest request = new CreateGameRequest(authToken, gameName);
-        int gameID = createGameService.createGame(request);
+        CreateGameResult result = createGameService.createGame(request);
 
         ctx.status(200);
-        ctx.result(new Gson().toJson(Map.of("gameID", gameID)));
+        ctx.result(new Gson().toJson(result));
     }
 
     private void joinGame(Context ctx) throws DataAccessException, AlreadyTakenException, BadRequestException, UnauthorizedException {

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.*;
 import server.Server;
 import server.ServerFacade;
 import service.request.*;
+import service.result.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -92,12 +93,21 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void testCreateGame() throws Exception {
+    public void testCreateGameSuccess() throws Exception {
         RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
         var authData = facade.register(registerRequest);
         CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "game1");
-        int gameID = facade.createGame(createGameRequest);
-        assertEquals(gameID, 1);
+        CreateGameResult createGameResult = facade.createGame(createGameRequest);
+        assertEquals(createGameResult.gameID(), 1);
+    }
+
+    @Test
+    public void testCreateGameFailure() throws Exception {
+        RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
+        var authData = facade.register(registerRequest);
+        CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "game1");
+        CreateGameResult createGameResult = facade.createGame(createGameRequest);
+        assertEquals(createGameResult.gameID(), 1);
     }
 
 }

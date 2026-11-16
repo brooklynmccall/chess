@@ -72,7 +72,7 @@ public class ClearTest {
         String authToken = draco.authToken();
 
         CreateGameRequest gameRequest = new CreateGameRequest(authToken, "Wizard's Chess");
-        int gameID = CREATE_GAME_SERVICE.createGame(gameRequest);
+        int gameID = CREATE_GAME_SERVICE.createGame(gameRequest).gameID();
 
         clear();
         assertNull(gameDAO.getGame(gameID));

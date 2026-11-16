@@ -53,11 +53,12 @@ public class ServerFacade {
         return handleResponse(response, ListGamesResult.class);
     }
 
-    public int createGame(CreateGameRequest createGameRequest) throws ResponseException {
+    public CreateGameResult createGame(CreateGameRequest createGameRequest) throws ResponseException {
         Map<String, String> authHeader = Map.of("Authorization", createGameRequest.authToken());
-        var request = buildRequest("POST", "/session", createGameRequest, authHeader);
+        Map<String, String> body = Map.of("gameName", createGameRequest.gameName());
+        var request = buildRequest("POST", "/game", body, authHeader);
         var response = sendRequest(request);
-        return handleResponse(response, int.class);
+        return handleResponse(response, CreateGameResult.class);
     }
 
     private HttpRequest buildRequest(String method, String path, Object body) {

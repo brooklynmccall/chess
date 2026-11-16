@@ -32,7 +32,7 @@ public class JoinGameTest {
         String authToken = harryResult.authToken();
 
         CreateGameRequest gameRequest = new CreateGameRequest(authToken, "Wizard's Chess");
-        int gameID = CREATE_GAME_SERVICE.createGame(gameRequest);
+        int gameID = CREATE_GAME_SERVICE.createGame(gameRequest).gameID();
 
         assertDoesNotThrow(() -> JOIN_GAME_SERVICE.joinGame(new JoinGameRequest(authToken, ChessGame.TeamColor.WHITE, gameID)));
         GameData actual = gameDAO.getGame(gameID);
@@ -50,7 +50,7 @@ public class JoinGameTest {
         String harryAuthToken = harryResult.authToken();
 
         CreateGameRequest gameRequest = new CreateGameRequest(harryAuthToken, "Wizard's Chess");
-        int gameID = CREATE_GAME_SERVICE.createGame(gameRequest);
+        int gameID = CREATE_GAME_SERVICE.createGame(gameRequest).gameID();
         JOIN_GAME_SERVICE.joinGame(new JoinGameRequest(harryAuthToken, ChessGame.TeamColor.WHITE, gameID));
 
         RegisterRequest hermioneRequest = new RegisterRequest("hgranger", "spew4ever", "hermione.granger@hogwarts.edu");

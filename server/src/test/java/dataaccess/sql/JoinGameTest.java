@@ -34,7 +34,7 @@ public class JoinGameTest {
 
     int getID(String authToken) throws UnauthorizedException, BadRequestException, DataAccessException {
         CreateGameRequest gameRequest = new CreateGameRequest(authToken, "Wizard's Chess");
-        return CREATE_GAME_SERVICE.createGame(gameRequest);
+        return CREATE_GAME_SERVICE.createGame(gameRequest).gameID();
     }
 
     @Test
