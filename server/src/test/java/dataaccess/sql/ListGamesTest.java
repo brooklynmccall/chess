@@ -6,10 +6,10 @@ import service.ClearService;
 import service.CreateGameService;
 import service.ListGamesService;
 import service.RegisterService;
-import service.request.CreateGameRequest;
-import service.request.RegisterRequest;
-import service.result.ListGamesResult;
-import service.result.RegisterResult;
+import request.CreateGameRequest;
+import request.RegisterRequest;
+import result.ListGamesResult;
+import result.RegisterResult;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;

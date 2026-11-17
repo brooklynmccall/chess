@@ -5,7 +5,7 @@ import dataaccess.DataAccessException;
 import dataaccess.GameDAO;
 import dataaccess.UnauthorizedException;
 import model.AuthData;
-import service.result.ListGamesResult;
+import result.ListGamesResult;
 
 public class ListGamesService {
 

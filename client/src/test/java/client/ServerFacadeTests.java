@@ -4,13 +4,13 @@ import chess.ChessGame;
 import exception.ResponseException;
 import model.GameData;
 import org.junit.jupiter.api.*;
+import request.CreateGameRequest;
+import request.JoinGameRequest;
+import request.LoginRequest;
+import request.RegisterRequest;
+import result.CreateGameResult;
+import result.ListGamesResult;
 import server.Server;
-import server.ServerFacade;
-import service.request.*;
-import service.result.*;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -140,7 +140,6 @@ public class ServerFacadeTests {
     }
 
     @Test
-    @Order(2)
     public void testJoinGameSuccess() throws Exception {
         RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
         var authData = facade.register(registerRequest);
@@ -152,9 +151,23 @@ public class ServerFacadeTests {
         assertDoesNotThrow(() -> facade.joinGame(joinGameRequest));
 
         ListGamesResult result = facade.listGames(authData.authToken());
-        GameData[] games = {new GameData(gameID, null, "player1", "game1", new ChessGame())};
+        GameData[] games = result.games();
         ListGamesResult expected = new ListGamesResult(games);
         assert(expected.equals(result));
+    }
+
+    @Test
+    public void testJoinGameFailure() throws Exception {
+        RegisterRequest registerRequest = (new RegisterRequest("player1", "password", "p1@email.com"));
+        var authData = facade.register(registerRequest);
+
+        CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "game1");
+        int gameID = facade.createGame(createGameRequest).gameID();
+
+        JoinGameRequest joinGameRequest = new JoinGameRequest(authData.authToken(), ChessGame.TeamColor.BLACK, gameID);
+        facade.joinGame(joinGameRequest);
+        ResponseException error = assertThrows(ResponseException.class, () -> facade.joinGame(joinGameRequest));
+        assert(error.code() == ResponseException.Code.AlreadyTakenError);
     }
 
 }

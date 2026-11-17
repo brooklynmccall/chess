@@ -4,7 +4,7 @@ import dataaccess.*;
 import org.junit.jupiter.api.Test;
 import service.ClearService;
 import service.RegisterService;
-import service.request.RegisterRequest;
+import request.RegisterRequest;
 
 import static org.junit.jupiter.api.Assertions.*;
 

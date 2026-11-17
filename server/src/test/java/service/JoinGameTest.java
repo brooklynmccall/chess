@@ -7,10 +7,10 @@ import dataaccess.memory.MemoryGameDAO;
 import dataaccess.memory.MemoryUserDAO;
 import model.GameData;
 import org.junit.jupiter.api.Test;
-import service.request.CreateGameRequest;
-import service.request.JoinGameRequest;
-import service.request.RegisterRequest;
-import service.result.RegisterResult;
+import request.CreateGameRequest;
+import request.JoinGameRequest;
+import request.RegisterRequest;
+import result.RegisterResult;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;

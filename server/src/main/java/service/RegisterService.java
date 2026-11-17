@@ -3,8 +3,8 @@ package service;
 import dataaccess.*;
 import model.AuthData;
 import model.UserData;
-import service.request.RegisterRequest;
-import service.result.RegisterResult;
+import request.RegisterRequest;
+import result.RegisterResult;
 
 public class RegisterService {
 

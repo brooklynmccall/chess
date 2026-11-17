@@ -3,8 +3,8 @@ package service;
 import dataaccess.*;
 import model.AuthData;
 import model.GameData;
-import service.request.CreateGameRequest;
-import service.result.CreateGameResult;
+import request.CreateGameRequest;
+import result.CreateGameResult;
 
 public class CreateGameService {
 

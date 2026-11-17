@@ -5,10 +5,10 @@ import dataaccess.memory.MemoryAuthDAO;
 import dataaccess.memory.MemoryGameDAO;
 import dataaccess.memory.MemoryUserDAO;
 import org.junit.jupiter.api.Test;
-import service.request.CreateGameRequest;
-import service.request.RegisterRequest;
-import service.result.ListGamesResult;
-import service.result.RegisterResult;
+import request.CreateGameRequest;
+import request.RegisterRequest;
+import result.ListGamesResult;
+import result.RegisterResult;
 
 import static org.junit.jupiter.api.Assertions.*;
 

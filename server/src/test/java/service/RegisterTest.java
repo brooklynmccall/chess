@@ -4,7 +4,7 @@ import dataaccess.*;
 import dataaccess.memory.MemoryAuthDAO;
 import dataaccess.memory.MemoryUserDAO;
 import org.junit.jupiter.api.Test;
-import service.request.RegisterRequest;
+import request.RegisterRequest;
 
 import static org.junit.jupiter.api.Assertions.*;
 

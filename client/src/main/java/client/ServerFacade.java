@@ -1,9 +1,9 @@
-package server;
+package client;
 
 import com.google.gson.Gson;
 import exception.ResponseException;
-import service.request.*;
-import service.result.*;
+import result.*;
+import request.*;
 
 import java.net.*;
 import java.net.http.*;
