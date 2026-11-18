@@ -15,10 +15,10 @@ import java.util.Map;
 
 public class ServerFacade {
     private final HttpClient client = HttpClient.newHttpClient();
-    private final int serverPort;
+    private final String serverUrl;
 
-    public ServerFacade(int port) {
-        serverPort = port;
+    public ServerFacade(String url) {
+        serverUrl = url;
     }
 
     public void clear() throws ResponseException {
@@ -71,7 +71,7 @@ public class ServerFacade {
 
     private HttpRequest buildRequest(String method, String path, Object body) {
         var request = HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + serverPort + path))
+                .uri(URI.create(serverUrl + path))
                 .method(method, makeRequestBody(body));
         if (body != null) {
             request.setHeader("Content-Type", "application/json");
@@ -81,7 +81,7 @@ public class ServerFacade {
 
     private HttpRequest buildRequest(String method, String path, Object body, Map<String, String> headers) {
         var request = HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + serverPort + path))
+                .uri(URI.create(serverUrl + path))
                 .method(method, makeRequestBody(body));
         if (body != null) {
             request.setHeader("Content-Type", "application/json");
