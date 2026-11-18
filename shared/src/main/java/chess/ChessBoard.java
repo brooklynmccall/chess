@@ -1,6 +1,8 @@
 package chess;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -51,6 +53,21 @@ public class ChessBoard {
 
         return board[r-1][c-1];
     }
+
+    /**
+     * Gets a chess row on the chessboard
+     *
+     * @param row The row to get the pieces from
+     * @return The pieces on the row with null for empty spaces
+     */
+    public ChessPiece[] getRow(int row) {
+        List<ChessPiece> pieces = new ArrayList<>();
+        for (int col = 0; col < 8; col++) {
+            pieces.add(getPiece(new ChessPosition(row, col)));
+        }
+        return pieces.toArray(new ChessPiece[0]);
+    }
+
 
     /**
      * Sets the board to the default starting board

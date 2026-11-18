@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
+import chess.ChessBoard;
 import chess.ChessGame;
 import com.sun.nio.sctp.NotificationHandler;
 import exception.ResponseException;
@@ -19,7 +20,7 @@ public class ChessClient { // implements NotificationHandler {
     private ServerFacade server;
     private String authToken;
     private ArrayList<GameData> games;
-    private int gameID;
+    private int gameNum;
     private ChessGame.TeamColor color;
 
     public ChessClient(String serverUrl) {
@@ -138,7 +139,7 @@ public class ChessClient { // implements NotificationHandler {
 
     private String join(String[] params) throws ResponseException {
         if (params.length == 2) {
-            int gameNum;
+            int gameID;
             games = new ArrayList<>(Arrays.asList(server.listGames(authToken).games()));
 
             try {
@@ -203,15 +204,40 @@ public class ChessClient { // implements NotificationHandler {
                 """;
     }
 
-    private void handleGameplay(String input) {
+    private void handleGameplay(String input) throws ResponseException {
         String[] tokens = input.toLowerCase().split(" ");
         String cmd = (tokens.length > 0) ? tokens[0] : "help";
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
 
-        if (cmd.equals("quit")) {
+        if (cmd.equals("leave")) {
+            System.out.println(leave());
+        } else if (cmd.equals("quit")) {
             System.out.println("Exited program");
             state = State.QUIT;
+        } else {
+            System.out.println(render());
         }
+    }
+
+    private String leave() throws ResponseException {
+        GameData game = games.get(gameNum);
+        if (color == ChessGame.TeamColor.WHITE) {
+            games.set(gameNum, new GameData(game.gameID(), null, game.blackUsername(), game.gameName(), game.game()));
+        } else if (color == ChessGame.TeamColor.BLACK) {
+            games.set(gameNum, new GameData(game.gameID(), game.whiteUsername(), null, game.gameName(), game.game()));
+        }
+
+        color = null;
+        gameNum = -1;
+        state = State.SIGNEDIN;
+        return "Left game.";
+    }
+
+    private String render() {
+        GameData game = games.get(gameNum);
+        ChessBoard board = game.game().getBoard();
+        BoardRenderer renderer = new BoardRenderer(board, color);
+        return(renderer.drawBoard());
     }
 
 }
