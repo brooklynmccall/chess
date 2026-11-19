@@ -67,15 +67,15 @@ public class BoardRenderer {
     private String getColor(int row, int column) {
         if (row % 2 == 0) {
             if (column % 2 == 0) {
-                return SET_BG_COLOR_BLACK;
-            } else {
                 return SET_BG_COLOR_WHITE;
+            } else {
+                return SET_BG_COLOR_BLACK;
             }
         } else {
             if (column %2 == 0) {
-                return SET_BG_COLOR_WHITE;
-            } else {
                 return SET_BG_COLOR_BLACK;
+            } else {
+                return SET_BG_COLOR_WHITE;
             }
         }
     }

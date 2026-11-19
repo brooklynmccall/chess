@@ -112,7 +112,7 @@ public class ChessClient { // implements NotificationHandler {
         } else if (cmd.equals("join")) {
             System.out.println(join(params));
         } else if (cmd.equals("observe")) {
-            System.out.println(observe());
+            System.out.println(observe(params));
         } else if (cmd.equals("logout")) {
             System.out.println(logout());
         } else if (cmd.equals("quit")) {
@@ -178,8 +178,26 @@ public class ChessClient { // implements NotificationHandler {
         return gamesList.toString();
     }
 
-    private String observe() {
-        return "";
+    private String observe(String[] params) throws ResponseException {
+        if (params.length == 1) {
+            games = new ArrayList<>(Arrays.asList(server.listGames(authToken).games()));
+
+            try {
+                gameNum = Integer.parseInt(params[0]) - 1;
+            } catch (NumberFormatException e) {
+                return "First argument was not a number. Please try again.\n";
+            }
+
+            if (gameNum >= 0 && gameNum < games.size()) {
+                state = State.PLAYING;
+                return String.format("Observing game %s.%n", games.get(gameNum).gameName());
+            } else {
+                return "First argument didn't match a game. Please try again.\n";
+            }
+
+        } else {
+            return "Provided wrong number of inputs. Please try again.\n";
+        }
     }
 
     private String logout() throws ResponseException {
@@ -229,7 +247,7 @@ public class ChessClient { // implements NotificationHandler {
         color = null;
         gameNum = -1;
         state = State.SIGNEDIN;
-        return "Left game.";
+        return "Left game.\n";
     }
 
     private String render() {
