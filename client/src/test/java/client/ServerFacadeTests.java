@@ -52,7 +52,8 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void testRegisterFailure() {
+    public void testRegisterFailure() throws ResponseException {
+        registerHelper();
         ResponseException error = assertThrows(ResponseException.class, this::registerHelper);
         assert(error.code() == ResponseException.Code.AlreadyTakenError);
     }
@@ -122,9 +123,14 @@ public class ServerFacadeTests {
     @Test
     public void testListGamesFailure() throws Exception {
         var authData = registerHelper();
-        CreateGameRequest createGameRequest = new CreateGameRequest(authData.authToken(), "");
-        ResponseException error = assertThrows(ResponseException.class, () -> facade.createGame(createGameRequest));
-        assert(error.code() == ResponseException.Code.ClientError);
+        CreateGameRequest request1 = new CreateGameRequest(authData.authToken(), "game1");
+        facade.createGame(request1);
+        CreateGameRequest request2 = new CreateGameRequest(authData.authToken(), "game2");
+        facade.createGame(request2);
+        CreateGameRequest request3 = new CreateGameRequest(authData.authToken(), "game3");
+        facade.createGame(request3);
+        ResponseException error = assertThrows(ResponseException.class, () -> facade.listGames("Alohamora"));
+        assert(error.code() == ResponseException.Code.AuthorizationError);
     }
 
     @Test
