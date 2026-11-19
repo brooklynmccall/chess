@@ -54,8 +54,8 @@ public class ChessClient { // implements NotificationHandler {
     }
 
     private void handlePreLogin(String input) throws ResponseException {
-        String[] tokens = input.toLowerCase().split(" ");
-        String cmd = (tokens.length > 0) ? tokens[0] : "help";
+        String[] tokens = input.split(" ");
+        String cmd = (tokens.length > 0) ? tokens[0].toLowerCase() : "help";
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
 
         if (cmd.equals("register")) {
@@ -104,8 +104,8 @@ public class ChessClient { // implements NotificationHandler {
     }
 
     private void handlePostLogin(String input) throws ResponseException {
-        String[] tokens = input.toLowerCase().split(" ");
-        String cmd = (tokens.length > 0) ? tokens[0] : "help";
+        String[] tokens = input.split(" ");
+        String cmd = (tokens.length > 0) ? tokens[0].toLowerCase() : "help";
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
 
         if (cmd.equals("create")) {
@@ -154,9 +154,9 @@ public class ChessClient { // implements NotificationHandler {
                 return "First argument didn't match a game. Please try again.\n";
             }
 
-            if (params[1].equals("white")) {
+            if (params[1].toLowerCase().equals("white")) {
                 color = ChessGame.TeamColor.WHITE;
-            } else if (params[1].equals("black")) {
+            } else if (params[1].toLowerCase().equals("black")) {
                 color = ChessGame.TeamColor.BLACK;
             } else {
                 return "Second argument was not white or black. Please try again.\n";
@@ -214,8 +214,10 @@ public class ChessClient { // implements NotificationHandler {
         } else if (cmd.equals("quit")) {
             System.out.println("Exited program");
             state = State.QUIT;
-        } else {
+        } else if (cmd.equals("render")){
             System.out.println(render());
+        } else {
+            System.out.println(playHelp());
         }
     }
 
@@ -238,6 +240,15 @@ public class ChessClient { // implements NotificationHandler {
         ChessBoard board = game.game().getBoard();
         BoardRenderer renderer = new BoardRenderer(board, color);
         return(renderer.drawBoard());
+    }
+
+    private String playHelp() {
+        return """
+                leave - game
+                render - game board
+                quit - playing chess
+                help - with possible commands
+                """;
     }
 
 }

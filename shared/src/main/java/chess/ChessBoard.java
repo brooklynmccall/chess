@@ -62,7 +62,7 @@ public class ChessBoard {
      */
     public ChessPiece[] getRow(int row) {
         List<ChessPiece> pieces = new ArrayList<>();
-        for (int col = 0; col < 8; col++) {
+        for (int col = 1; col <= 8; col++) {
             pieces.add(getPiece(new ChessPosition(row, col)));
         }
         return pieces.toArray(new ChessPiece[0]);

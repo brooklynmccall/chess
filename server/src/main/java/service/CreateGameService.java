@@ -18,10 +18,10 @@ public class CreateGameService {
 
     public CreateGameResult createGame(CreateGameRequest createGameRequest) throws DataAccessException, BadRequestException, UnauthorizedException {
         try {
-            if (createGameRequest.authToken().equals("")
-                    || createGameRequest.authToken() == null
-                    || createGameRequest.gameName().equals("")
-                    || createGameRequest.gameName() == null) {
+            if (createGameRequest.authToken() == null
+                    || createGameRequest.authToken().equals("")
+                    || createGameRequest.gameName() == null
+                    || createGameRequest.gameName().equals("")) {
                 throw new BadRequestException("Error: bad request");
             }
             AuthData auth = authDAO.getAuth(createGameRequest.authToken());

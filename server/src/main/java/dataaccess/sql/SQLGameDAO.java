@@ -8,13 +8,13 @@ import dataaccess.GameDAO;
 import model.GameData;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
 public class SQLGameDAO implements GameDAO {
-
-    private int nextGameID = 1;
 
     @Override
     public GameData getGame(int gameID) throws DataAccessException{
@@ -46,23 +46,23 @@ public class SQLGameDAO implements GameDAO {
     @Override
     public GameData createGame(String gameName) throws DataAccessException {
         ChessGame chessGame = new ChessGame();
-        GameData gameData = new GameData(nextGameID, null, null, gameName, chessGame);
         String stringGame = new Gson().toJson(chessGame);
         try {
             Connection conn = DatabaseManager.getConnection();
 
             try (var preparedStatement = conn.prepareStatement(
-                    "INSERT INTO games (gameID, whiteUsername, blackUsername, gameName, game) VALUES(?, ?, ?, ?, ?)")) {
-                preparedStatement.setInt(1, nextGameID);
+                    "INSERT INTO games (whiteUsername, blackUsername, gameName, game) VALUES(?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS)) {
+                preparedStatement.setString(1, null);
                 preparedStatement.setString(2, null);
-                preparedStatement.setString(3, null);
-                preparedStatement.setString(4, gameName);
-                preparedStatement.setString(5, stringGame);
-
-                nextGameID++;
+                preparedStatement.setString(3, gameName);
+                preparedStatement.setString(4, stringGame);
 
                 preparedStatement.executeUpdate();
+                ResultSet rs = preparedStatement.getGeneratedKeys();
+                rs.next();
+                int gameID = rs.getInt(1);
 
+                GameData gameData = new GameData(gameID,null, null, gameName, chessGame);
                 return gameData;
             }
         } catch (DataAccessException | SQLException e) {

@@ -21,12 +21,14 @@ public class BoardRenderer {
         boardString.append(getHeaderString());
 
         if (color == ChessGame.TeamColor.BLACK) {
-            for (int row = 0; row < 8; row++) {
-                boardString.append(getRowString(row, board.getRow(row)));
+            for (int row = 1; row <= 8; row++) {
+                ChessPiece[] pieceRow = board.getRow(row);
+                boardString.append(getRowString(row, pieceRow));
             }
         } else {
-            for (int row = 7; row >= 0; row--) {
-                boardString.append(getRowString(row, board.getRow(row)));
+            for (int row = 8; row >= 1; row--) {
+                ChessPiece[] pieceRow = board.getRow(row);
+                boardString.append(getRowString(row, pieceRow));
             }
         }
 
@@ -44,7 +46,7 @@ public class BoardRenderer {
 
     private String getRowString(int row, ChessPiece[] pieces) {
         StringBuilder rowString = new StringBuilder();
-        rowString.append(String.format("SET_BG_COLOR_LIGHT_GREY %d ", row));
+        rowString.append(SET_BG_COLOR_LIGHT_GREY + " " + row + " ");
 
         if (color == ChessGame.TeamColor.BLACK) {
             for (int col = 7; col >= 0; col--) {
@@ -58,7 +60,7 @@ public class BoardRenderer {
             }
         }
 
-        rowString.append(String.format("SET_BG_COLOR_LIGHT_GREYRESET_TEXT_COLOR %d RESET_BG_COLOR%n", row));
+        rowString.append(SET_BG_COLOR_LIGHT_GREY + RESET_TEXT_COLOR + " " + row + " " + RESET_BG_COLOR + "\n");
         return rowString.toString();
     }
 
