@@ -3,7 +3,6 @@ package exception;
 import com.google.gson.Gson;
 
 import java.util.HashMap;
-import java.util.Map;
 
 public class ResponseException extends Exception {
 
@@ -19,10 +18,6 @@ public class ResponseException extends Exception {
     public ResponseException(Code code, String message) {
         super(message);
         this.code = code;
-    }
-
-    public String toJson() {
-        return new Gson().toJson(Map.of("message", getMessage(), "status", code));
     }
 
     public static ResponseException fromJson(int status, String json) {
@@ -46,12 +41,4 @@ public class ResponseException extends Exception {
         };
     }
 
-    public int toHttpStatusCode() {
-        return switch(code) {
-            case ServerError -> 500;
-            case ClientError -> 400;
-            case AuthorizationError -> 401;
-            case AlreadyTakenError -> 403;
-        };
-    }
 }
