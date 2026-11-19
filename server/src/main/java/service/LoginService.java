@@ -19,10 +19,10 @@ public class LoginService {
 
     public LoginResult login(LoginRequest loginRequest) throws DataAccessException, BadRequestException, UnauthorizedException {
         try{
-            if (loginRequest.username() == ("")
-                    || loginRequest.username() == null
-                    || loginRequest.password() == ("")
-                    || loginRequest.password() == null) {
+            if (loginRequest.username() == null
+                    || loginRequest.username().isEmpty()
+                    || loginRequest.password() == null
+                    || loginRequest.password().isEmpty()) {
                 throw new BadRequestException("Error: bad request");
             }
             UserData user = userDAO.getUser(loginRequest.username());

@@ -26,10 +26,7 @@ public class MemoryAuthDAO implements AuthDAO {
     @Override
     public boolean deleteAuth(String authToken) {
         AuthData auth = auths.remove(authToken);
-        if (auth == null) {
-            return false;
-        }
-        return true;
+        return auth != null;
     }
 
     public void clearAuths() {

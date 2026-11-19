@@ -62,8 +62,7 @@ public class SQLGameDAO implements GameDAO {
                 rs.next();
                 int gameID = rs.getInt(1);
 
-                GameData gameData = new GameData(gameID,null, null, gameName, chessGame);
-                return gameData;
+                return new GameData(gameID,null, null, gameName, chessGame);
             }
         } catch (DataAccessException | SQLException e) {
             throw new DataAccessException(e.getMessage());

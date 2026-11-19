@@ -8,7 +8,6 @@ import request.CreateGameRequest;
 import request.JoinGameRequest;
 import request.LoginRequest;
 import request.RegisterRequest;
-import result.CreateGameResult;
 import result.ListGamesResult;
 import server.Server;
 
@@ -41,7 +40,7 @@ public class ServerFacadeTests {
 
 
     @Test
-    public void testClear() throws Exception {
+    public void testClear() {
         assertDoesNotThrow(facade::clear);
     }
 

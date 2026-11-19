@@ -18,12 +18,12 @@ public class RegisterService {
 
     public RegisterResult register(RegisterRequest registerRequest) throws AlreadyTakenException, BadRequestException, DataAccessException {
         try {
-            if (registerRequest.username() == ("")
-                    || registerRequest.username() == null
-                    || registerRequest.password() == ("")
+            if (registerRequest.username() == null
+                    || registerRequest.username().isEmpty()
                     || registerRequest.password() == null
-                    || registerRequest.email() == ("")
-                    || registerRequest.email() == null) {
+                    || registerRequest.password().isEmpty()
+                    || registerRequest.email() == null
+                    || registerRequest.email().isEmpty()) {
                 throw new BadRequestException("Error: bad request");
             }
             UserData user = userDAO.getUser(registerRequest.username());

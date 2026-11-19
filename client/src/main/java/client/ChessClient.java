@@ -2,22 +2,19 @@ package client;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Scanner;
 
 import chess.ChessBoard;
 import chess.ChessGame;
-import com.sun.nio.sctp.NotificationHandler;
 import exception.ResponseException;
 import model.GameData;
 import request.*;
 import result.*;
-import ui.EscapeSequences;
 
 public class ChessClient { // implements NotificationHandler {
     private State state;
-    private Scanner scanner;
-    private ServerFacade server;
+    private final Scanner scanner;
+    private final ServerFacade server;
     private String authToken;
     private ArrayList<GameData> games;
     private int gameNum;
@@ -28,7 +25,7 @@ public class ChessClient { // implements NotificationHandler {
         state = State.SIGNEDOUT;
         scanner = new Scanner(System.in);
         authToken = null;
-        games = new ArrayList<GameData>();
+        games = new ArrayList<>();
     }
 
     public void run() {
@@ -115,7 +112,7 @@ public class ChessClient { // implements NotificationHandler {
         } else if (cmd.equals("join")) {
             System.out.println(join(params));
         } else if (cmd.equals("observe")) {
-            System.out.println(observe(params));
+            System.out.println(observe());
         } else if (cmd.equals("logout")) {
             System.out.println(logout());
         } else if (cmd.equals("quit")) {
@@ -154,9 +151,9 @@ public class ChessClient { // implements NotificationHandler {
                 return "First argument didn't match a game. Please try again.\n";
             }
 
-            if (params[1].toLowerCase().equals("white")) {
+            if (params[1].equalsIgnoreCase("white")) {
                 color = ChessGame.TeamColor.WHITE;
-            } else if (params[1].toLowerCase().equals("black")) {
+            } else if (params[1].equalsIgnoreCase("black")) {
                 color = ChessGame.TeamColor.BLACK;
             } else {
                 return "Second argument was not white or black. Please try again.\n";
@@ -181,7 +178,7 @@ public class ChessClient { // implements NotificationHandler {
         return gamesList.toString();
     }
 
-    private String observe(String[] params) throws ResponseException {
+    private String observe() {
         return "";
     }
 
@@ -207,7 +204,7 @@ public class ChessClient { // implements NotificationHandler {
     private void handleGameplay(String input) throws ResponseException {
         String[] tokens = input.toLowerCase().split(" ");
         String cmd = (tokens.length > 0) ? tokens[0] : "help";
-        String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
+        // String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
 
         if (cmd.equals("leave")) {
             System.out.println(leave());
@@ -221,7 +218,7 @@ public class ChessClient { // implements NotificationHandler {
         }
     }
 
-    private String leave() throws ResponseException {
+    private String leave() {
         GameData game = games.get(gameNum);
         if (color == ChessGame.TeamColor.WHITE) {
             games.set(gameNum, new GameData(game.gameID(), null, game.blackUsername(), game.gameName(), game.game()));
