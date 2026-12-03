@@ -9,6 +9,7 @@ import dataaccess.sql.SQLGameDAO;
 import dataaccess.sql.SQLUserDAO;
 import io.javalin.*;
 import io.javalin.http.Context;
+import io.javalin.websocket.WsConfig;
 import request.CreateGameRequest;
 import request.JoinGameRequest;
 import request.LoginRequest;
@@ -58,6 +59,11 @@ public class Server {
         javalin.get("/game", this::listGames);
         javalin.post("/game", this::createGame);
         javalin.put("/game", this::joinGame);
+        javalin.ws("/ws", ws -> {
+            ws.onConnect(webSocketHandler);
+            ws.onMessage(webSocketHandler);
+            ws.onClose(webSocketHandler);
+        });
 
         javalin.exception(DataAccessException.class, this::dataAccessExceptionHandler);
         javalin.exception(UnauthorizedException.class, this::unauthorizedExceptionHandler);
@@ -171,4 +177,5 @@ public class Server {
         ctx.status(200);
         ctx.result(new Gson().toJson(Map.of()));
     }
+
 }

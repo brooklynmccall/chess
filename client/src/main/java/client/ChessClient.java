@@ -11,7 +11,7 @@ import model.GameData;
 import request.*;
 import result.*;
 
-public class ChessClient { // implements NotificationHandler {
+public class ChessClient implements ServerMessageObserver { // implements NotificationHandler {
     private State state;
     private final Scanner scanner;
     private final ServerFacade server;
@@ -266,4 +266,8 @@ public class ChessClient { // implements NotificationHandler {
                 """;
     }
 
+    @Override
+    public void notify(websocket.messages.ServerMessage message) {
+        System.out.println(message.toString());
+    }
 }
