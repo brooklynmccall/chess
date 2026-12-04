@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import exception.ResponseException;
 import result.*;
 import request.*;
+import websocket.commands.UserGameCommand;
 
 import java.net.*;
 import java.net.http.*;
@@ -16,9 +17,17 @@ import java.util.Map;
 public class ServerFacade {
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverUrl;
+    private ServerMessageObserver observer;
+    private WebsocketCommunicator ws;
 
     public ServerFacade(String url) {
         serverUrl = url;
+        this.observer = null;
+        ws = null;
+    }
+
+    public void setObserver(ServerMessageObserver observer) {
+        this.observer = observer;
     }
 
     public void clear() throws ResponseException {
@@ -67,6 +76,11 @@ public class ServerFacade {
         var request = buildRequest("PUT", "/game", body, authHeader);
         var response = sendRequest(request);
         handleResponse(response, null);
+        connect(joinGameRequest.authToken(), joinGameRequest.gameID());
+    }
+
+    public void observeGame(ObserveGameRequest observeGameRequest) throws ResponseException {
+        connect(observeGameRequest.authToken(), observeGameRequest.gameID());
     }
 
     private HttpRequest buildRequest(String method, String path, Object body) {
@@ -124,6 +138,14 @@ public class ServerFacade {
         }
 
         return null;
+    }
+
+    private void connect(String authToken, int gameID) throws ResponseException {
+        if (this.ws == null) {
+            this.ws = new WebsocketCommunicator(serverUrl, observer);
+        }
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
+        ws.send(command);
     }
 
     private boolean isSuccessful(int status) {

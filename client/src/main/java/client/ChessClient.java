@@ -20,7 +20,7 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
     private int gameNum;
     private ChessGame.TeamColor color;
 
-    public ChessClient(String serverUrl) {
+    public ChessClient(String serverUrl) throws ResponseException {
         server = new ServerFacade(serverUrl);
         state = State.SIGNEDOUT;
         scanner = new Scanner(System.in);
@@ -160,6 +160,7 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
             }
 
             JoinGameRequest joinGameRequest = new JoinGameRequest(authToken, color, gameID);
+            server.setObserver(this);
             server.joinGame(joinGameRequest);
             state = State.PLAYING;
             return String.format("Joined game %s.%n", games.get(gameNum).gameName());
@@ -189,6 +190,8 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
             }
 
             if (gameNum >= 0 && gameNum < games.size()) {
+                server.setObserver(this);
+                server.observeGame(new ObserveGameRequest(authToken, gameNum));
                 state = State.PLAYING;
                 return String.format("Observing game %s.%n", games.get(gameNum).gameName());
             } else {
@@ -223,6 +226,7 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         String[] tokens = input.toLowerCase().split(" ");
         String cmd = (tokens.length > 0) ? tokens[0] : "help";
         // String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
+
 
         if (cmd.equals("leave")) {
             System.out.println(leave());

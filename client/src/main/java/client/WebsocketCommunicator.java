@@ -46,8 +46,7 @@ public class WebsocketCommunicator extends Endpoint {
 
     public void send(UserGameCommand command) throws ResponseException {
         try {
-            // String json = new Gson().toJson(command);
-            String json = "testing";
+            String json = new Gson().toJson(command);
             this.session.getBasicRemote().sendText(json);
         } catch (IOException ex) {
             throw new ResponseException(ResponseException.Code.ServerError, ex.getMessage());

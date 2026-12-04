@@ -9,7 +9,6 @@ import dataaccess.sql.SQLGameDAO;
 import dataaccess.sql.SQLUserDAO;
 import io.javalin.*;
 import io.javalin.http.Context;
-import io.javalin.websocket.WsConfig;
 import request.CreateGameRequest;
 import request.JoinGameRequest;
 import request.LoginRequest;
@@ -18,6 +17,8 @@ import result.CreateGameResult;
 import result.ListGamesResult;
 import result.LoginResult;
 import result.RegisterResult;
+import server.websocket.ConnectionManager;
+import server.websocket.WebsocketHandler;
 import service.*;
 
 import java.util.Map;
@@ -25,6 +26,7 @@ import java.util.Map;
 public class Server {
 
     private final Javalin javalin = Javalin.create(config -> config.staticFiles.add("web"));
+    private final WebsocketHandler websocketHandler = new WebsocketHandler(new ConnectionManager());
 
     private final UserDAO userDAO;
     private final AuthDAO authDAO;
@@ -60,9 +62,9 @@ public class Server {
         javalin.post("/game", this::createGame);
         javalin.put("/game", this::joinGame);
         javalin.ws("/ws", ws -> {
-            ws.onConnect(webSocketHandler);
-            ws.onMessage(webSocketHandler);
-            ws.onClose(webSocketHandler);
+            ws.onConnect(websocketHandler);
+            ws.onMessage(websocketHandler);
+            ws.onClose(websocketHandler);
         });
 
         javalin.exception(DataAccessException.class, this::dataAccessExceptionHandler);
