@@ -26,7 +26,7 @@ import java.util.Map;
 public class Server {
 
     private final Javalin javalin = Javalin.create(config -> config.staticFiles.add("web"));
-    private final WebsocketHandler websocketHandler = new WebsocketHandler(new ConnectionManager());
+    private final WebsocketHandler websocketHandler;
 
     private final UserDAO userDAO;
     private final AuthDAO authDAO;
@@ -44,6 +44,8 @@ public class Server {
         this.userDAO = new SQLUserDAO();
         this.authDAO = new SQLAuthDAO();
         this.gameDAO = new SQLGameDAO();
+
+        this.websocketHandler = new WebsocketHandler(new ConnectionManager(), authDAO, gameDAO);
 
         clearService = new ClearService(userDAO, authDAO, gameDAO);
         registerService = new RegisterService(userDAO, authDAO);

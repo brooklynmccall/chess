@@ -1,15 +1,33 @@
 package server.websocket;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
+import dataaccess.AuthDAO;
+import dataaccess.DataAccessException;
+import dataaccess.GameDAO;
+import dataaccess.UnauthorizedException;
 import io.javalin.websocket.*;
+import model.AuthData;
+import model.GameData;
+import org.eclipse.jetty.websocket.api.Session;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
+import websocket.messages.ServerMessage;
+
+import java.io.IOException;
 
 public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
-    private final ConnectionManager connections;
+    private final ConnectionManager connectionManager;
+    private final AuthDAO authDAO;
+    private final GameDAO gameDAO;
 
-    public WebsocketHandler(ConnectionManager connections) {
-        this.connections = connections;
+    public WebsocketHandler(ConnectionManager connectionManager, AuthDAO authDAO, GameDAO gameDAO) {
+        this.connectionManager = connectionManager;
+        this.authDAO = authDAO;
+        this.gameDAO = gameDAO;
     }
 
     @Override
@@ -19,33 +37,126 @@ public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     @Override
-    public void handleClose(WsCloseContext ctx) {
-        System.out.println("Websocket closed");
-        // leave(new SessionConnection(ctx.session));
-    }
-
-    @Override
     public void handleMessage(WsMessageContext ctx) {
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
-        var connection = new SessionConnection(ctx.session);
+        String authToken = command.getAuthToken();
+        AuthData auth = validateAuth(authToken);
+        if (auth == null) {
+            sendErrorMessage(ctx.session, "unauthorized");
+            return;
+        }
+        int gameID = command.getGameID();
+        GameData game = validateGame(gameID);
+        if (game == null) {
+            sendErrorMessage(ctx.session, "game does not exist");
+            return;
+        }
+        var connection = new SessionConnection(auth.username(), ctx.session, command.getGameID());
         switch (command.getCommandType()) {
-            case CONNECT -> connect(command, connection);
+            case CONNECT -> connect(command, connection, auth.username());
             // case MAKE_MOVE -> return;
             // case LEAVE -> leave(connection);
             // case RESIGN -> return;
         }
     }
 
-    private void connect(UserGameCommand command, SessionConnection connection) {
-        connections.add(
+    @Override
+    public void handleClose(WsCloseContext ctx) {
+        System.out.println("Websocket closed");
+        leave(new SessionConnection(null, ctx.session, null));
     }
 
-    private void leave(Connection connection) {
-        /* String visitorName = connections.remove(connection);
-        if (visitorName != null) {
-            var message = String.format("%s left the shop", visitorName);
-            var notification = new Notification(Notification.Type.DEPARTURE, message);
-            connections.broadcastAll(notification);
-        } */
+    private void connect(UserGameCommand command, SessionConnection connection, String username) {
+        int gameID = command.getGameID();
+        connectionManager.add(gameID, connection);
+        try {
+            ChessGame.TeamColor color = getColor(username, connection.gameID());
+            String message;
+            if (color == ChessGame.TeamColor.WHITE) {
+                message = String.format("%s joined as the white player.", username);
+            } else if (color == ChessGame.TeamColor.BLACK) {
+                message = String.format("%s joined as the black player.", username);
+            } else {
+                message = String.format("%s joined as an observer.", username);
+            }
+            ChessGame game = gameDAO.getGame(gameID).game();
+            sendLoadGameMessage(connection, game);
+            var notification = new NotificationMessage(NotificationMessage.ServerMessageType.NOTIFICATION, message);
+            connectionManager.broadcastAll(connection.gameID(), notification, connection);
+        } catch (DataAccessException | IOException e) {
+            System.out.println("Error: connect failed");
+        }
     }
+
+    private void leave(SessionConnection connection) {
+        boolean leftGame = connectionManager.remove(connection.gameID(), connection);
+        if (leftGame) {
+            var message = String.format("%s left the game", connection.username());
+            var notification = new NotificationMessage(NotificationMessage.ServerMessageType.NOTIFICATION, message);
+            connectionManager.broadcastAll(connection.gameID(), notification, connection);
+        }
+    }
+
+    private void sendErrorMessage(Session session, String message) {
+        ErrorMessage error = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, "Error: " + message);
+        String json = new Gson().toJson(error);
+        try {
+            session.getRemote().sendString(json);
+        } catch (IOException e) {
+            System.out.println("Failed to send message: " + e.getMessage());
+        }
+    }
+
+    private void sendErrorMessage(SessionConnection connection, String message) {
+        ErrorMessage error = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, "Error: " + message);
+        String json = new Gson().toJson(error);
+        try {
+            connection.session().getRemote().sendString(json);
+        } catch (IOException e) {
+            System.out.println("Could not send error to disconnected client: " + e.getMessage());
+            connectionManager.remove(connection.gameID(), connection);
+        }
+    }
+
+    private void sendLoadGameMessage(SessionConnection connection, ChessGame game) throws IOException {
+        LoadGameMessage message = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, game);
+        String json = new Gson().toJson(message);
+        connection.session().getRemote().sendString(json);
+    }
+
+    private AuthData validateAuth(String authToken) {
+        try {
+            AuthData auth = authDAO.getAuth(authToken);
+            return auth;
+        } catch (DataAccessException e) {
+            return null;
+        }
+    }
+
+    private GameData validateGame(int gameID) {
+        try {
+            GameData game = gameDAO.getGame(gameID);
+            return game;
+        } catch (DataAccessException e) {
+            return null;
+        }
+    }
+
+    /*
+    private String getUsername(String authToken, SessionConnection connection) {
+        AuthData auth = authDAO.getAuth(authToken);
+        return auth.username();
+    } */
+
+    private ChessGame.TeamColor getColor(String username, int gameID) throws DataAccessException {
+        GameData game = gameDAO.getGame(gameID);
+        if (game.whiteUsername().equals(username)) {
+            return ChessGame.TeamColor.WHITE;
+        } else if (game.blackUsername().equals(username)) {
+            return ChessGame.TeamColor.BLACK;
+        } else {
+            return null;
+        }
+    }
+
 }
