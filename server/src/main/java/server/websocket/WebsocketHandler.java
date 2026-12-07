@@ -5,7 +5,6 @@ import com.google.gson.Gson;
 import dataaccess.AuthDAO;
 import dataaccess.DataAccessException;
 import dataaccess.GameDAO;
-import dataaccess.UnauthorizedException;
 import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
@@ -178,27 +177,31 @@ public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             LoadGameMessage loadMessage = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, game);
             connectionManager.broadcastAll(gameID, loadMessage);
             String message = generateMoveMessage(command.getMove(), username);
-            NotificationMessage notification = new NotificationMessage(NotificationMessage.ServerMessageType.NOTIFICATION, message);
+            NotificationMessage notification = new NotificationMessage
+                    (NotificationMessage.ServerMessageType.NOTIFICATION, message);
             connectionManager.broadcastAll(connection.gameID(), notification, connection);
 
             ChessGame.TeamColor other = getOtherColor(username, gameID);
             if (game.isInCheckmate(other)) {
                 String checkmateMessage = other + " is in checkmate.";
-                NotificationMessage checkmateNotification = new NotificationMessage(NotificationMessage.ServerMessageType.NOTIFICATION, checkmateMessage);
+                NotificationMessage checkmateNotification = new NotificationMessage
+                        (NotificationMessage.ServerMessageType.NOTIFICATION, checkmateMessage);
                 connectionManager.broadcastAll(connection.gameID(), checkmateNotification);
                 game.setOver(true);
                 gameDAO.updateGame(gameID, gameDAO.getGame(gameID));
 
             } else if (game.isInStalemate(other)) {
                 String stalemateMessage = other + " is in stalemate.";
-                NotificationMessage stalemateNotification = new NotificationMessage(NotificationMessage.ServerMessageType.NOTIFICATION, stalemateMessage);
+                NotificationMessage stalemateNotification = new NotificationMessage
+                        (NotificationMessage.ServerMessageType.NOTIFICATION, stalemateMessage);
                 connectionManager.broadcastAll(connection.gameID(), stalemateNotification);
                 game.setOver(true);
                 gameDAO.updateGame(gameID, gameDAO.getGame(gameID));
 
             } else if (game.isInCheck(other)) {
                 String checkMessage = other + " is in check.";
-                NotificationMessage checkNotification = new NotificationMessage(NotificationMessage.ServerMessageType.NOTIFICATION, checkMessage);
+                NotificationMessage checkNotification = new NotificationMessage
+                        (NotificationMessage.ServerMessageType.NOTIFICATION, checkMessage);
                 connectionManager.broadcastAll(connection.gameID(), checkNotification);
                 gameDAO.updateGame(gameID, gameDAO.getGame(gameID));
 
@@ -226,8 +229,7 @@ public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private AuthData validateAuth(String authToken) {
         try {
-            AuthData auth = authDAO.getAuth(authToken);
-            return auth;
+            return authDAO.getAuth(authToken);
         } catch (DataAccessException e) {
             return null;
         }
@@ -235,8 +237,7 @@ public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private GameData validateGame(int gameID) {
         try {
-            GameData game = gameDAO.getGame(gameID);
-            return game;
+            return gameDAO.getGame(gameID);
         } catch (DataAccessException e) {
             return null;
         }
