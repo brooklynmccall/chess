@@ -55,8 +55,8 @@ public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         switch (command.getCommandType()) {
             case CONNECT -> connect(command, connection, auth.username());
             // case MAKE_MOVE -> return;
-            // case LEAVE -> leave(connection);
-            // case RESIGN -> return;
+            case LEAVE -> leave(connection);
+            case RESIGN -> resign(connection);
         }
     }
 
@@ -95,6 +95,12 @@ public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             var notification = new NotificationMessage(NotificationMessage.ServerMessageType.NOTIFICATION, message);
             connectionManager.broadcastAll(connection.gameID(), notification, connection);
         }
+    }
+
+    private void resign(SessionConnection connection) {
+        var message = String.format("%s resigned the game", connection.username());
+        var notification = new NotificationMessage(NotificationMessage.ServerMessageType.NOTIFICATION, message);
+        connectionManager.broadcastAll(connection.gameID(), notification, connection);
     }
 
     private void sendErrorMessage(Session session, String message) {

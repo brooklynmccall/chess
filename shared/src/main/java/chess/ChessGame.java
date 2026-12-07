@@ -14,11 +14,13 @@ import java.util.Set;
 public class ChessGame {
     private ChessBoard board;
     private TeamColor turn;
+    private boolean isOver;
 
     public ChessGame() {
         board = new ChessBoard();
         board.resetBoard();
         turn = TeamColor.WHITE;
+        isOver = false;
 
     }
 
@@ -36,6 +38,14 @@ public class ChessGame {
      */
     public void setTeamTurn(TeamColor team) {
         turn = team;
+    }
+
+    public boolean getOver() {
+        return isOver;
+    }
+
+    public void setOver(boolean over) {
+        isOver = over;
     }
 
     /**

@@ -83,6 +83,22 @@ public class ServerFacade {
         connect(observeGameRequest.authToken(), observeGameRequest.gameID());
     }
 
+    public void leaveGame(String authToken, int gameID) throws ResponseException{
+        if (this.ws == null) {
+            this.ws = new WebsocketCommunicator(serverUrl, observer);
+        }
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
+        ws.send(command);
+    }
+
+    public void resignGame(String authToken, int gameID) throws ResponseException{
+        if (this.ws == null) {
+            this.ws = new WebsocketCommunicator(serverUrl, observer);
+        }
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
+        ws.send(command);
+    }
+
     private HttpRequest buildRequest(String method, String path, Object body) {
         var request = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + path))

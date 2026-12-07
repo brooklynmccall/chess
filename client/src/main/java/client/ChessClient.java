@@ -1,12 +1,10 @@
 package client;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Scanner;
+import java.util.*;
 
 import chess.ChessBoard;
 import chess.ChessGame;
-import com.google.gson.Gson;
+import chess.ChessPosition;
 import exception.ResponseException;
 import model.GameData;
 import request.*;
@@ -24,6 +22,11 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
     private ArrayList<GameData> games;
     private int gameNum;
     private ChessGame.TeamColor color;
+
+    public enum GameState {
+        ONGOING,
+        OVER
+    }
 
     public ChessClient(String serverUrl) throws ResponseException {
         server = new ServerFacade(serverUrl);
@@ -133,6 +136,7 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
             CreateGameRequest createGameRequest = new CreateGameRequest(authToken, params[0]);
             server.createGame(createGameRequest);
             state = State.SIGNEDIN;
+
             return String.format("Created game %s.%n", params[0]);
         } else {
             return "Provided wrong number of inputs. Please try again.\n";
@@ -162,6 +166,13 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
                 color = ChessGame.TeamColor.BLACK;
             } else {
                 return "Second argument was not white or black. Please try again.\n";
+            }
+
+            GameData gameData = games.get(gameNum);
+            ChessGame game = gameData.game();
+
+            if (game.getOver()) {
+                return "Game is over. Please try again.\n";
             }
 
             JoinGameRequest joinGameRequest = new JoinGameRequest(authToken, color, gameID);
@@ -231,7 +242,7 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
     private void handleGameplay(String input) throws ResponseException {
         String[] tokens = input.toLowerCase().split(" ");
         String cmd = (tokens.length > 0) ? tokens[0] : "help";
-        // String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
+        String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
 
 
         if (cmd.equals("leave")) {
@@ -239,15 +250,22 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         } else if (cmd.equals("quit")) {
             System.out.println("Exited program");
             state = State.QUIT;
-        } else if (cmd.equals("render")){
-            System.out.println(render());
+        } else if (cmd.equals("redraw")) {
+            System.out.println(redraw());
+        } else if (cmd.equals("move")) {
+            System.out.println(move());
+        } else if (cmd.equals("resign")) {
+            System.out.println(resign());
         } else {
             System.out.println(playHelp());
         }
     }
 
-    private String leave() {
+    private String leave() throws ResponseException {
         GameData game = games.get(gameNum);
+        server.setObserver(this);
+        server.leaveGame(authToken, game.gameID());
+
         if (color == ChessGame.TeamColor.WHITE) {
             games.set(gameNum, new GameData(game.gameID(), null, game.blackUsername(), game.gameName(), game.game()));
         } else if (color == ChessGame.TeamColor.BLACK) {
@@ -260,17 +278,56 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         return "Left game.\n";
     }
 
-    private String render() {
+    private String resign() throws ResponseException {
+        GameData game = games.get(gameNum);
+        game.game().setOver(true);
+        server.setObserver(this);
+        server.resignGame(authToken, game.gameID());
+        return "Resigned game.\n";
+    }
+
+    private String redraw() {
         GameData game = games.get(gameNum);
         ChessBoard board = game.game().getBoard();
         BoardRenderer renderer = new BoardRenderer(board, color);
         return(renderer.drawBoard());
     }
 
+    private String move() {
+        GameData game = games.get(gameNum);
+        boolean isOver = game.game().getOver();
+        ChessPosition start;
+        ChessPosition end;
+        if (isOver) {
+            return "Game is over.";
+        }
+
+        System.out.println("Enter start square (e.g. a1): ");
+        String input1 = scanner.nextLine();
+        try {
+            start = getPosition(input1);
+        } catch (ResponseException e) {
+            return e.getMessage();
+        }
+
+        System.out.println("Enter end square (e.g. a1): ");
+        String input2 = scanner.nextLine();
+        try {
+            end = getPosition(input2);
+        } catch (ResponseException e) {
+            return e.getMessage();
+        }
+
+        return "Come back to this";
+    }
+
     private String playHelp() {
         return """
                 leave - game
-                render - game board
+                redraw - chess board
+                move - a piece
+                resign - from game
+                highlight - legal moves
                 quit - playing chess
                 help - with possible commands
                 """;
@@ -282,11 +339,25 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
             ChessGame game = load.getGame();
             GameData oldGame = games.get(gameNum);
             games.set(gameNum, new GameData(oldGame.gameID(), oldGame.whiteUsername(), oldGame.blackUsername(), oldGame.gameName(), game));
-            System.out.println(render());
+            System.out.println(redraw());
         } else if (message instanceof NotificationMessage notify) {
             System.out.println(notify.getMessage());
         } else if (message instanceof ErrorMessage error) {
             System.out.println(error.getMessage());
         }
+    }
+
+    private ChessPosition getPosition(String input) throws ResponseException {
+        String lowerInput = input.toLowerCase();
+        if (lowerInput.length() != 2 |
+                lowerInput.charAt(0) < 'a' |
+                lowerInput.charAt(0) > 'h' |
+                lowerInput.charAt(0) < '1' |
+                lowerInput.charAt(1) > '8' ) {
+            throw new ResponseException(ResponseException.Code.ClientError, "The position is invalid.");
+        }
+        int row = lowerInput.charAt(0) - 'a' - 1;
+        int col = lowerInput.charAt(1) - '0';
+        return new ChessPosition(row, col);
     }
 }
