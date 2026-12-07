@@ -31,6 +31,7 @@ public class ConnectionManager {
     }
 
     public void broadcastAll (int gameID, ServerMessage message, SessionConnection excludeConnection) {
+        System.out.println("I reached broadcastAll!");
         String msg = message.toJson();
         for (SessionConnection connection : gameConnections.get(gameID)) {
             if (connection.equals(excludeConnection)) {
