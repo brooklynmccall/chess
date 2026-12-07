@@ -129,13 +129,13 @@ public class ChessGame {
         ChessPosition endPos = move.getEndPosition();
         ChessPiece current = board.getPiece(startPos);
 
+        if (current == null) {
+            throw new InvalidMoveException("No piece to move.");
+        }
+
         TeamColor color = current.getTeamColor();
         if (color != turn) {
             throw new InvalidMoveException("Not your turn.");
-        }
-
-        if (current == null) {
-            throw new InvalidMoveException("No piece to move.");
         }
 
         Set<ChessMove> moves = new HashSet<>(validMoves(startPos));
@@ -249,7 +249,7 @@ public class ChessGame {
                 }
             }
         }
-        return allValidMoves.size() == 0;
+        return allValidMoves.isEmpty();
     }
 
     /**
