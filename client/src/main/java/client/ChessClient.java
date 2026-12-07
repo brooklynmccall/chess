@@ -296,6 +296,7 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         boolean isOver = game.game().getOver();
         if (isOver) {
             System.out.println("Game is over.");
+            return;
         }
 
         ChessPosition start = null;
