@@ -251,7 +251,7 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         } else if (cmd.equals("redraw")) {
             System.out.println(redraw());
         } else if (cmd.equals("move")) {
-            System.out.println(move());
+            move();
         } else if (cmd.equals("resign")) {
             System.out.println(resign());
         } else {
@@ -291,11 +291,11 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         return(renderer.drawBoard());
     }
 
-    private String move() throws ResponseException {
+    private void move() throws ResponseException {
         GameData game = games.get(gameNum);
         boolean isOver = game.game().getOver();
         if (isOver) {
-            return "Game is over.";
+            System.out.println("Game is over.");
         }
 
         ChessPosition start = null;
@@ -337,17 +337,9 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
             }
         }
 
-        ChessMove move;
-        try {
-            move = new ChessMove(start, end, promotion);
-            game.game().makeMove(move);
-        } catch (InvalidMoveException e) {
-            return e.getMessage() + " Please try again.";
-        }
-
+        ChessMove move = new ChessMove(start, end, promotion);
         server.setObserver(this);
         server.makeMove(authToken, game.gameID(), move);
-        return piece.getPieceType() + " moved from " + start + " to " + end + ".\n";
     }
 
     private String playHelp() {
@@ -385,8 +377,8 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
                 lowerInput.charAt(1) > '8' ) {
             return null;
         }
-        int row = lowerInput.charAt(0) - 'a' - 1;
-        int col = lowerInput.charAt(1) - '0';
+        int col = lowerInput.charAt(0) - 'a' + 1;
+        int row = lowerInput.charAt(1) - '0';
         return new ChessPosition(row, col);
     }
 

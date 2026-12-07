@@ -9,8 +9,6 @@ public record SessionConnection(String username, Session session, Integer gameID
     }
 
     public void send(String message) throws IOException {
-        synchronized (session) {
-            session.getRemote().sendString(message);
-        }
+        session.getRemote().sendString(message);
     }
 }

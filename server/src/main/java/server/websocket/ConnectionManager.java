@@ -1,5 +1,6 @@
 package server.websocket;
 
+import org.eclipse.jetty.websocket.api.Session;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -24,6 +25,12 @@ public class ConnectionManager {
 
     public boolean remove(int gameID, SessionConnection connection) {
         return gameConnections.get(gameID).remove(connection);
+    }
+
+    public void removeSession(Session session) {
+        for (var gameSet : gameConnections.values()) {
+            gameSet.removeIf(conn -> conn.session().equals(session));
+        }
     }
 
     public void broadcastAll (int gameID, ServerMessage message) {
