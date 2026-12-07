@@ -1,8 +1,10 @@
 package client;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPiece;
+import chess.*;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 import static ui.EscapeSequences.*;
 
@@ -29,6 +31,26 @@ public class BoardRenderer {
             for (int row = 8; row >= 1; row--) {
                 ChessPiece[] pieceRow = board.getRow(row);
                 boardString.append(getRowString(row, pieceRow));
+            }
+        }
+
+        boardString.append(getHeaderString());
+        return boardString.toString();
+    }
+
+    public String drawHighlightedBoard(Collection<ChessMove> moves) {
+        StringBuilder boardString = new StringBuilder();
+        boardString.append(getHeaderString());
+
+        if (color == ChessGame.TeamColor.BLACK) {
+            for (int row = 1; row <= 8; row++) {
+                ChessPiece[] pieceRow = board.getRow(row);
+                boardString.append(getHighlightedRowString(row, pieceRow, moves));
+            }
+        } else {
+            for (int row = 8; row >= 1; row--) {
+                ChessPiece[] pieceRow = board.getRow(row);
+                boardString.append(getHighlightedRowString(row, pieceRow, moves));
             }
         }
 
@@ -64,6 +86,26 @@ public class BoardRenderer {
         return rowString.toString();
     }
 
+    private String getHighlightedRowString(int row, ChessPiece[] pieces, Collection<ChessMove> moves) {
+        StringBuilder rowString = new StringBuilder();
+        rowString.append(SET_BG_COLOR_LIGHT_GREY + " " + row + " ");
+
+        if (color == ChessGame.TeamColor.BLACK) {
+            for (int col = 7; col >= 0; col--) {
+                rowString.append(getHighlightedColor(row, col, moves));
+                rowString.append(getPieceString(pieces[col]));
+            }
+        } else {
+            for (int col = 0; col < 8; col++) {
+                rowString.append(getHighlightedColor(row, col, moves));
+                rowString.append(getPieceString(pieces[col]));
+            }
+        }
+
+        rowString.append(SET_BG_COLOR_LIGHT_GREY + RESET_TEXT_COLOR + " " + row + " " + RESET_BG_COLOR + "\n");
+        return rowString.toString();
+    }
+
     private String getColor(int row, int column) {
         if (row % 2 == 0) {
             if (column % 2 == 0) {
@@ -77,6 +119,29 @@ public class BoardRenderer {
             } else {
                 return SET_BG_COLOR_WHITE;
             }
+        }
+    }
+
+    private String getHighlightedColor(int row, int column, Collection<ChessMove> moves) {
+        Set<ChessPosition> endPos = getEndPos(moves);
+        ChessPosition pos = new ChessPosition(row, column);
+
+        if (endPos.contains(pos)) {
+            if (row % 2 == 0) {
+                if (column % 2 == 0) {
+                    return SET_BG_COLOR_GREEN;
+                } else {
+                    return SET_BG_COLOR_DARK_GREEN;
+                }
+            } else {
+                if (column %2 == 0) {
+                    return SET_BG_COLOR_DARK_GREEN;
+                } else {
+                    return SET_BG_COLOR_GREEN;
+                }
+            }
+        } else {
+            return getColor(row, column);
         }
     }
 
@@ -108,5 +173,13 @@ public class BoardRenderer {
         }
 
         return pieceString.toString();
+    }
+
+    private Set<ChessPosition> getEndPos(Collection<ChessMove> moves) {
+        Set<ChessPosition> endPos = new HashSet<ChessPosition>();
+        for (ChessMove move : moves) {
+            endPos.add(move.getEndPosition());
+        }
+        return endPos;
     }
 }

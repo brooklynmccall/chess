@@ -325,8 +325,12 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         server.makeMove(authToken, game.gameID(), move);
     }
 
-    private String highlight(String input) {
-        return "";
+    private String highlight() {
+        ChessPosition position = getPosition("Enter position of piece to highlight moves for (e.g. a1): ");
+        ChessGame game = games.get(gameNum).game();
+        Collection<ChessMove> moves = game.validMoves(position);
+        BoardRenderer renderer = new BoardRenderer(game.getBoard(), color);
+        return renderer.drawHighlightedBoard(moves);
     }
 
     private String playHelp() {
@@ -335,7 +339,7 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
                 redraw - chess board
                 move - a piece
                 resign - from game
-                highlight <POSITION> - legal moves
+                highlight - legal moves
                 quit - playing chess
                 help - with possible commands
                 """;
