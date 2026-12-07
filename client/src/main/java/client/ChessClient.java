@@ -21,12 +21,7 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
     private int gameNum;
     private ChessGame.TeamColor color;
 
-    public enum GameState {
-        ONGOING,
-        OVER
-    }
-
-    public ChessClient(String serverUrl) throws ResponseException {
+    public ChessClient(String serverUrl) {
         server = new ServerFacade(serverUrl);
         state = State.SIGNEDOUT;
         scanner = new Scanner(System.in);
@@ -61,15 +56,14 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         String cmd = (tokens.length > 0) ? tokens[0].toLowerCase() : "help";
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
 
-        if (cmd.equals("register")) {
-            System.out.println(register(params));
-        } else if (cmd.equals("login")) {
-            System.out.println(login(params));
-        } else if (cmd.equals("quit")) {
-            System.out.println("Exited program");
-            state = State.QUIT;
-        } else {
-            System.out.println(preHelp());
+        switch (cmd) {
+            case "register" -> System.out.println(register(params));
+            case "login" -> System.out.println(login(params));
+            case "quit" -> {
+                System.out.println("Exited program");
+                state = State.QUIT;
+            }
+            default -> System.out.println(preHelp());
         }
     }
 
@@ -111,21 +105,17 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         String cmd = (tokens.length > 0) ? tokens[0].toLowerCase() : "help";
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
 
-        if (cmd.equals("create")) {
-            System.out.println(create(params));
-        } else if (cmd.equals("list")) {
-            System.out.println(list());
-        } else if (cmd.equals("join")) {
-            System.out.println(join(params));
-        } else if (cmd.equals("observe")) {
-            System.out.println(observe(params));
-        } else if (cmd.equals("logout")) {
-            System.out.println(logout());
-        } else if (cmd.equals("quit")) {
-            System.out.println("Exited program");
-            state = State.QUIT;
-        } else {
-            System.out.println(postHelp());
+        switch (cmd) {
+            case "create" -> System.out.println(create(params));
+            case "list" -> System.out.println(list());
+            case "join" -> System.out.println(join(params));
+            case "observe" -> System.out.println(observe(params));
+            case "logout" -> System.out.println(logout());
+            case "quit" -> {
+                System.out.println("Exited program");
+                state = State.QUIT;
+            }
+            default -> System.out.println(postHelp());
         }
     }
 
@@ -240,22 +230,18 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
     private void handleGameplay(String input) throws ResponseException {
         String[] tokens = input.toLowerCase().split(" ");
         String cmd = (tokens.length > 0) ? tokens[0] : "help";
-        String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
 
-
-        if (cmd.equals("leave")) {
-            System.out.println(leave());
-        } else if (cmd.equals("quit")) {
-            System.out.println("Exited program");
-            state = State.QUIT;
-        } else if (cmd.equals("redraw")) {
-            System.out.println(redraw());
-        } else if (cmd.equals("move")) {
-            move();
-        } else if (cmd.equals("resign")) {
-            System.out.println(resign());
-        } else {
-            System.out.println(playHelp());
+        switch (cmd) {
+            case "leave" -> System.out.println(leave());
+            case "quit" -> {
+                System.out.println("Exited program");
+                state = State.QUIT;
+            }
+            case "redraw" -> System.out.println(redraw());
+            case "move" -> move();
+            case "resign" -> System.out.println(resign());
+            case "highlight" -> System.out.println(highlight());
+            default -> System.out.println(playHelp());
         }
     }
 
@@ -366,17 +352,15 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
             String input = scanner.nextLine();
             String lowerInput = input.toLowerCase();
 
-            if (lowerInput.length() != 2 ||
-                    lowerInput.charAt(0) < 'a' ||
-                    lowerInput.charAt(0) > 'h' ||
-                    lowerInput.charAt(0) < '1' ||
-                    lowerInput.charAt(1) > '8' ) {
-                position = null;
+            if (lowerInput.length() == 2 &&
+                    lowerInput.charAt(0) >= 'a' &&
+                    lowerInput.charAt(0) <= 'h' &&
+                    lowerInput.charAt(0) >= '1' &&
+                    lowerInput.charAt(1) <= '8' ) {
+                int col = lowerInput.charAt(0) - 'a' + 1;
+                int row = lowerInput.charAt(1) - '0';
+                position = new ChessPosition(row, col);
             }
-
-            int col = lowerInput.charAt(0) - 'a' + 1;
-            int row = lowerInput.charAt(1) - '0';
-            position = new ChessPosition(row, col);
 
             if (position == null) {
                 System.out.println("Position is invalid. Please try again.");
@@ -389,16 +373,12 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
     private ChessPiece.PieceType getPromotion (String input) {
         String cleanInput = input.toLowerCase().replaceAll("\\s+", "");
 
-        if (cleanInput.equals("queen")) {
-            return ChessPiece.PieceType.QUEEN;
-        } else if (cleanInput.equals("bishop")) {
-            return ChessPiece.PieceType.BISHOP;
-        } else if (cleanInput.equals("rook")) {
-            return ChessPiece.PieceType.ROOK;
-        } else if (cleanInput.equals("knight")) {
-            return ChessPiece.PieceType.KNIGHT;
-        } else {
-            return null;
-        }
+        return switch (cleanInput) {
+            case "queen" -> ChessPiece.PieceType.QUEEN;
+            case "bishop" -> ChessPiece.PieceType.BISHOP;
+            case "rook" -> ChessPiece.PieceType.ROOK;
+            case "knight" -> ChessPiece.PieceType.KNIGHT;
+            default -> null;
+        };
     }
 }

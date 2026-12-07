@@ -68,7 +68,7 @@ public class BoardRenderer {
 
     private String getRowString(int row, ChessPiece[] pieces) {
         StringBuilder rowString = new StringBuilder();
-        rowString.append(SET_BG_COLOR_LIGHT_GREY + " " + row + " ");
+        rowString.append(SET_BG_COLOR_LIGHT_GREY + " ").append(row).append(" ");
 
         if (color == ChessGame.TeamColor.BLACK) {
             for (int col = 7; col >= 0; col--) {
@@ -82,13 +82,13 @@ public class BoardRenderer {
             }
         }
 
-        rowString.append(SET_BG_COLOR_LIGHT_GREY + RESET_TEXT_COLOR + " " + row + " " + RESET_BG_COLOR + "\n");
+        rowString.append(SET_BG_COLOR_LIGHT_GREY + RESET_TEXT_COLOR + " ").append(row).append(" ").append(RESET_BG_COLOR).append("\n");
         return rowString.toString();
     }
 
     private String getHighlightedRowString(int row, ChessPiece[] pieces, Collection<ChessMove> moves) {
         StringBuilder rowString = new StringBuilder();
-        rowString.append(SET_BG_COLOR_LIGHT_GREY + " " + row + " ");
+        rowString.append(SET_BG_COLOR_LIGHT_GREY + " ").append(row).append(" ");
 
         if (color == ChessGame.TeamColor.BLACK) {
             for (int col = 7; col >= 0; col--) {
@@ -102,7 +102,7 @@ public class BoardRenderer {
             }
         }
 
-        rowString.append(SET_BG_COLOR_LIGHT_GREY + RESET_TEXT_COLOR + " " + row + " " + RESET_BG_COLOR + "\n");
+        rowString.append(SET_BG_COLOR_LIGHT_GREY + RESET_TEXT_COLOR + " ").append(row).append(" ").append(RESET_BG_COLOR).append("\n");
         return rowString.toString();
     }
 
@@ -176,9 +176,12 @@ public class BoardRenderer {
     }
 
     private Set<ChessPosition> getEndPos(Collection<ChessMove> moves) {
-        Set<ChessPosition> endPos = new HashSet<ChessPosition>();
+        Set<ChessPosition> endPos = new HashSet<>();
         for (ChessMove move : moves) {
-            endPos.add(move.getEndPosition());
+            int row = move.getEndPosition().getRow();
+            int column = move.getEndPosition().getColumn() - 1;
+            ChessPosition newPos = new ChessPosition(row, column);
+            endPos.add(newPos);
         }
         return endPos;
     }
