@@ -6,10 +6,15 @@ import java.util.Scanner;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import com.google.gson.Gson;
 import exception.ResponseException;
 import model.GameData;
 import request.*;
 import result.*;
+import websocket.messages.ErrorMessage;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
+import websocket.messages.ServerMessage;
 
 public class ChessClient implements ServerMessageObserver { // implements NotificationHandler {
     private State state;
@@ -190,8 +195,9 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
             }
 
             if (gameNum >= 0 && gameNum < games.size()) {
+                GameData game = games.get(gameNum);
                 server.setObserver(this);
-                server.observeGame(new ObserveGameRequest(authToken, gameNum));
+                server.observeGame(new ObserveGameRequest(authToken, game.gameID()));
                 state = State.PLAYING;
                 return String.format("Observing game %s.%n", games.get(gameNum).gameName());
             } else {
@@ -271,7 +277,16 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
     }
 
     @Override
-    public void notify(websocket.messages.ServerMessage message) {
-        System.out.println(message.toString());
+    public void notify(ServerMessage message) {
+        if (message instanceof LoadGameMessage load) {
+            ChessGame game = load.getGame();
+            GameData oldGame = games.get(gameNum);
+            games.set(gameNum, new GameData(oldGame.gameID(), oldGame.whiteUsername(), oldGame.blackUsername(), oldGame.gameName(), game));
+            System.out.println(render());
+        } else if (message instanceof NotificationMessage notify) {
+            System.out.println(notify.getMessage());
+        } else if (message instanceof ErrorMessage error) {
+            System.out.println(error.getMessage());
+        }
     }
 }

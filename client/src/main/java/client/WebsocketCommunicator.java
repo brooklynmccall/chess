@@ -4,6 +4,9 @@ import com.google.gson.Gson;
 import exception.ResponseException;
 import jakarta.websocket.*;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -26,22 +29,33 @@ public class WebsocketCommunicator extends Endpoint {
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
             this.session = container.connectToServer(this, uri);
 
-            this.session.addMessageHandler(String.class, message -> {
-                ServerMessage notification = new Gson().fromJson(message, ServerMessage.class);
-                observer.notify(notification);
-            });
         } catch (URISyntaxException | DeploymentException | IOException ex) {
             throw new ResponseException(ResponseException.Code.ServerError, ex.getMessage());
         }
     }
 
     @Override
-    public void onOpen(Session session, EndpointConfig endpointConfig) { }
+    public void onOpen(Session session, EndpointConfig endpointConfig) {
+        this.session = session;
 
-    @OnMessage
-    public void onReceiveMessage(String json) {
-        ServerMessage msg = new Gson().fromJson(json, ServerMessage.class);
-        observer.notify(msg);
+        this.session.addMessageHandler(String.class, json -> {
+            ServerMessage message = new Gson().fromJson(json, ServerMessage.class);
+            switch (message.getServerMessageType()) {
+                case LOAD_GAME -> {
+                    LoadGameMessage loadMsg = new Gson().fromJson(json, LoadGameMessage.class);
+                    observer.notify(loadMsg);
+                }
+                case NOTIFICATION -> {
+                    NotificationMessage notifyMsg = new Gson().fromJson(json, NotificationMessage.class);
+                    observer.notify(notifyMsg);
+                }
+                case ERROR -> {
+                    ErrorMessage errorMsg = new Gson().fromJson(json, ErrorMessage.class);
+                    observer.notify(errorMsg);
+                }
+            }
+            observer.notify(message);
+        });
     }
 
     public void send(UserGameCommand command) throws ResponseException {
