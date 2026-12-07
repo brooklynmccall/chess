@@ -299,27 +299,9 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
             return;
         }
 
-        ChessPosition start = null;
-        ChessPosition end = null;
+        ChessPosition start = getPosition("Enter start square (e.g. a1): ");
+        ChessPosition end = getPosition("Enter end square (e.g. h8): ");
         ChessPiece.PieceType promotion = null;
-
-        while (start == null) {
-            System.out.println("Enter start square (e.g. a1): ");
-            String input = scanner.nextLine();
-            start = getPosition(input);
-            if (start == null) {
-                System.out.println("Position is invalid. Please try again.");
-            }
-        }
-
-        while (end == null) {
-            System.out.println("Enter end square (e.g. h8): ");
-            String input = scanner.nextLine();
-            end = getPosition(input);
-            if (end == null) {
-                System.out.println("Position is invalid. Please try again.");
-            }
-        }
 
         ChessBoard board = game.game().getBoard();
         ChessPiece piece = board.getPiece(start);
@@ -343,13 +325,17 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         server.makeMove(authToken, game.gameID(), move);
     }
 
+    private String highlight(String input) {
+        return "";
+    }
+
     private String playHelp() {
         return """
                 leave - game
                 redraw - chess board
                 move - a piece
                 resign - from game
-                highlight - legal moves
+                highlight <POSITION> - legal moves
                 quit - playing chess
                 help - with possible commands
                 """;
@@ -369,18 +355,31 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         }
     }
 
-    private ChessPosition getPosition(String input) {
-        String lowerInput = input.toLowerCase();
-        if (lowerInput.length() != 2 ||
-                lowerInput.charAt(0) < 'a' ||
-                lowerInput.charAt(0) > 'h' ||
-                lowerInput.charAt(0) < '1' ||
-                lowerInput.charAt(1) > '8' ) {
-            return null;
+    private ChessPosition getPosition(String prompt) {
+        ChessPosition position = null;
+        while (position == null) {
+            System.out.println(prompt);
+            String input = scanner.nextLine();
+            String lowerInput = input.toLowerCase();
+
+            if (lowerInput.length() != 2 ||
+                    lowerInput.charAt(0) < 'a' ||
+                    lowerInput.charAt(0) > 'h' ||
+                    lowerInput.charAt(0) < '1' ||
+                    lowerInput.charAt(1) > '8' ) {
+                position = null;
+            }
+
+            int col = lowerInput.charAt(0) - 'a' + 1;
+            int row = lowerInput.charAt(1) - '0';
+            position = new ChessPosition(row, col);
+
+            if (position == null) {
+                System.out.println("Position is invalid. Please try again.");
+            }
         }
-        int col = lowerInput.charAt(0) - 'a' + 1;
-        int row = lowerInput.charAt(1) - '0';
-        return new ChessPosition(row, col);
+
+        return position;
     }
 
     private ChessPiece.PieceType getPromotion (String input) {
