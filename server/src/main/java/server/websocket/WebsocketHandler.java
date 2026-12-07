@@ -1,6 +1,7 @@
 package server.websocket;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import com.google.gson.Gson;
 import dataaccess.AuthDAO;
 import dataaccess.DataAccessException;
@@ -10,6 +11,7 @@ import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
 import org.eclipse.jetty.websocket.api.Session;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
@@ -54,7 +56,7 @@ public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         var connection = new SessionConnection(auth.username(), ctx.session, command.getGameID());
         switch (command.getCommandType()) {
             case CONNECT -> connect(command, connection, auth.username());
-            // case MAKE_MOVE -> return;
+            case MAKE_MOVE -> move((MakeMoveCommand) command, connection, auth.username());
             case LEAVE -> leave(connection);
             case RESIGN -> resign(connection);
         }
@@ -103,6 +105,20 @@ public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connectionManager.broadcastAll(connection.gameID(), notification, connection);
     }
 
+    private void move(MakeMoveCommand command, SessionConnection connection, String username) {
+        int gameID = command.getGameID();
+        try {
+            ChessGame game = gameDAO.getGame(gameID).game();
+            LoadGameMessage loadMessage = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, game);
+            connectionManager.broadcastAll(gameID, loadMessage);
+            String message = generateMoveMessage(command.getMove(), username);
+            NotificationMessage notification = new NotificationMessage(NotificationMessage.ServerMessageType.NOTIFICATION, message);
+            connectionManager.broadcastAll(connection.gameID(), notification, connection);
+        } catch (DataAccessException e) {
+            sendErrorMessage(connection.session(), "Failed to make move: e.getMEssage())");
+        }
+    }
+
     private void sendErrorMessage(Session session, String message) {
         ErrorMessage error = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, "Error: " + message);
         String json = new Gson().toJson(error);
@@ -148,12 +164,6 @@ public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    /*
-    private String getUsername(String authToken, SessionConnection connection) {
-        AuthData auth = authDAO.getAuth(authToken);
-        return auth.username();
-    } */
-
     private ChessGame.TeamColor getColor(String username, int gameID) throws DataAccessException {
         GameData game = gameDAO.getGame(gameID);
         if (game.whiteUsername().equals(username)) {
@@ -163,6 +173,24 @@ public class WebsocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         } else {
             return null;
         }
+    }
+
+    private String generateMoveMessage(ChessMove move, String username) {
+        StringBuilder moveMessage = new StringBuilder(username);
+        moveMessage.append(" moved their piece from ");
+
+        char startLetter = (char) ('a' + move.getStartPosition().getRow() - 1);
+        moveMessage.append(startLetter);
+        moveMessage.append(move.getStartPosition().getColumn());
+
+        moveMessage.append(" to ");
+
+        char endLetter = (char) ('a' + move.getEndPosition().getRow() - 1);
+        moveMessage.append(endLetter);
+        moveMessage.append(move.getEndPosition().getColumn());
+
+        moveMessage.append(".\n");
+        return moveMessage.toString();
     }
 
 }

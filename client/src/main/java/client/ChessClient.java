@@ -2,9 +2,7 @@ package client;
 
 import java.util.*;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPosition;
+import chess.*;
 import exception.ResponseException;
 import model.GameData;
 import request.*;
@@ -293,32 +291,63 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         return(renderer.drawBoard());
     }
 
-    private String move() {
+    private String move() throws ResponseException {
         GameData game = games.get(gameNum);
         boolean isOver = game.game().getOver();
-        ChessPosition start;
-        ChessPosition end;
         if (isOver) {
             return "Game is over.";
         }
 
-        System.out.println("Enter start square (e.g. a1): ");
-        String input1 = scanner.nextLine();
-        try {
-            start = getPosition(input1);
-        } catch (ResponseException e) {
-            return e.getMessage();
+        ChessPosition start = null;
+        ChessPosition end = null;
+        ChessPiece.PieceType promotion = null;
+
+        while (start == null) {
+            System.out.println("Enter start square (e.g. a1): ");
+            String input = scanner.nextLine();
+            start = getPosition(input);
+            if (start == null) {
+                System.out.println("Position is invalid. Please try again.");
+            }
         }
 
-        System.out.println("Enter end square (e.g. a1): ");
-        String input2 = scanner.nextLine();
-        try {
-            end = getPosition(input2);
-        } catch (ResponseException e) {
-            return e.getMessage();
+        while (end == null) {
+            System.out.println("Enter end square (e.g. h8): ");
+            String input = scanner.nextLine();
+            end = getPosition(input);
+            if (end == null) {
+                System.out.println("Position is invalid. Please try again.");
+            }
         }
 
-        return "Come back to this";
+        ChessBoard board = game.game().getBoard();
+        ChessPiece piece = board.getPiece(start);
+
+        if (piece.getPieceType() == ChessPiece.PieceType.PAWN) {
+            if (piece.getTeamColor() == ChessGame.TeamColor.WHITE && end.getRow() == 8 ||
+            piece.getTeamColor() == ChessGame.TeamColor.BLACK && end.getRow() == 1) {
+                while (promotion == null) {
+                    System.out.println("Enter promotion piece type (e.g. queen): ");
+                    String input = scanner.nextLine();
+                    promotion = getPromotion(input);
+                    if (promotion == null) {
+                        System.out.println("Promotion piece is invalid. Please try again.");
+                    }
+                }
+            }
+        }
+
+        ChessMove move;
+        try {
+            move = new ChessMove(start, end, promotion);
+            game.game().makeMove(move);
+        } catch (InvalidMoveException e) {
+            return e.getMessage() + " Please try again.";
+        }
+
+        server.setObserver(this);
+        server.makeMove(authToken, game.gameID(), move);
+        return piece.getPieceType() + " moved from " + start + " to " + end + ".\n";
     }
 
     private String playHelp() {
@@ -347,17 +376,33 @@ public class ChessClient implements ServerMessageObserver { // implements Notifi
         }
     }
 
-    private ChessPosition getPosition(String input) throws ResponseException {
+    private ChessPosition getPosition(String input) {
         String lowerInput = input.toLowerCase();
-        if (lowerInput.length() != 2 |
-                lowerInput.charAt(0) < 'a' |
-                lowerInput.charAt(0) > 'h' |
-                lowerInput.charAt(0) < '1' |
+        if (lowerInput.length() != 2 ||
+                lowerInput.charAt(0) < 'a' ||
+                lowerInput.charAt(0) > 'h' ||
+                lowerInput.charAt(0) < '1' ||
                 lowerInput.charAt(1) > '8' ) {
-            throw new ResponseException(ResponseException.Code.ClientError, "The position is invalid.");
+            return null;
         }
         int row = lowerInput.charAt(0) - 'a' - 1;
         int col = lowerInput.charAt(1) - '0';
         return new ChessPosition(row, col);
+    }
+
+    private ChessPiece.PieceType getPromotion (String input) {
+        String cleanInput = input.toLowerCase().replaceAll("\\s+", "");
+
+        if (cleanInput.equals("queen")) {
+            return ChessPiece.PieceType.QUEEN;
+        } else if (cleanInput.equals("bishop")) {
+            return ChessPiece.PieceType.BISHOP;
+        } else if (cleanInput.equals("rook")) {
+            return ChessPiece.PieceType.ROOK;
+        } else if (cleanInput.equals("knight")) {
+            return ChessPiece.PieceType.KNIGHT;
+        } else {
+            return null;
+        }
     }
 }
